@@ -1,64 +1,65 @@
 [
     {
-        "title": "Frontend",
+        "title": "Languages",
         "skills": [
-            "React",
+            "Java (Core Java)",
             "JavaScript (ES6+)",
             "TypeScript",
+            "Python",
+            "SQL (ANSI SQL)",
+            "HTML5 & CSS3"
+        ]
+    },
+    {
+        "title": "Backend & APIs",
+        "skills": [
+            "Spring Boot",
+            "Spring MVC & REST",
+            "Spring Data JPA",
+            "Microservices Architecture",
+            "Node.js & Express.js",
+            "FastAPI"
+        ]
+    },
+    {
+        "title": "Frontend & UI",
+        "skills": [
+            "React.js",
             "Next.js",
             "Angular",
-            "HTML5 & CSS3",
-            "Component-based UI",
-            "Responsive Design",
             "Tailwind CSS",
             "Bootstrap",
-            "Framer Motion"
+            "WCAG Accessibility"
         ]
     },
     {
-        "title": "Backend",
+        "title": "AI & Systems",
         "skills": [
-            "Java",
-            "Spring Boot",
-            "Node.js",
-            "Express.js",
-            "RESTful API Design",
-            "Microservices Architecture",
-            "Socket.io (Real-Time WebSockets)",
-            "Firebase Auth (OTP & OAuth)",
-            "AI API Integration"
+            "Agentic AI",
+            "RAG Concepts",
+            "Generative AI",
+            "Prompt Engineering",
+            "Claude Code"
         ]
     },
     {
-        "title": "Databases",
+        "title": "Databases & Testing",
         "skills": [
-            "MongoDB",
-            "MongoDB Atlas",
-            "Mongoose ORM",
-            "SQL (MySQL / PostgreSQL)",
-            "Database Schema Design"
-        ]
-    },
-    {
-        "title": "Tools & Practices",
-        "skills": [
+            "MySQL",
+            "MongoDB & Mongoose",
+            "Apache Maven",
+            "JUnit & Mockito",
             "Git & GitHub",
-            "Vite",
-            "PWA & Service Workers",
-            "JWT Authentication",
-            "API Integration",
-            "Postman",
-            "MVC & Layered Architecture",
-            "CI/CD & Cloud Deployment (Vercel / Render / Netlify)"
+            "Vite"
         ]
     },
     {
-        "title": "Creative",
+        "title": "Creative & Media",
         "skills": [
-            "Video Editing (Adobe Premiere Pro)",
-            "Photo Editing (Adobe Lightroom)",
-            "UI/UX Design & Wireframing",
-            "Visual Content Creation"
+            "Adobe Lightroom",
+            "Adobe Premiere Pro",
+            "UI/UX Wireframing",
+            "Responsive Web Design"
         ]
     }
 ]

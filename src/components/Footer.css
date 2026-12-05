@@ -2,21 +2,8 @@
   background-color: var(--bg-primary);
   border-top: var(--border-width) solid var(--border-color);
   padding: 80px 0 40px 0;
-}
-
-.footer__header {
-  border-left: 4px solid var(--text-primary);
-  padding-left: 24px;
-  margin-top: 16px;
-  margin-bottom: 48px;
-}
-
-.footer__subtitle {
-  font-family: var(--font-primary);
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  margin-top: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
 }
 
 .footer__cards-grid {
@@ -66,12 +53,15 @@
 }
 
 .footer__card-value-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-family: var(--font-primary);
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 500;
   color: var(--text-primary);
-  margin-bottom: 28px;
-  word-break: break-all;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
   text-decoration: none;
   transition: opacity var(--transition-fast);
 }
@@ -84,7 +74,7 @@
 .footer__card-btn {
   width: 100%;
   justify-content: center;
-  padding: 16px;
+  padding: 14px 16px;
   text-align: center;
   font-size: 0.9rem;
 }
@@ -105,14 +95,20 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--text-secondary);
+  margin-bottom: 0;
 }
 
 .footer__social-links {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .footer__social-item {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
   font-family: var(--font-primary);
   font-size: 0.85rem;
   font-weight: 600;
@@ -148,5 +144,17 @@
 
   .footer__social-links {
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer__card {
+    padding: 24px 18px;
+    box-shadow: 5px 5px 0 var(--border-color);
+  }
+
+  .footer__card:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 var(--border-color);
   }
 }

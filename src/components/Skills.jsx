@@ -2,26 +2,29 @@ import skillsData from '../data/skills.json';
 import './Skills.css';
 
 const Skills = () => {
+  const categories = Array.isArray(skillsData) ? skillsData : [];
+
   return (
     <section id="skills" className="skills section">
       <div className="skills__container container">
-        <div className="skills__section-header">
+        <div className="section-header">
           <h2 className="section-title">SKILLS AND TECHNOLOGIES</h2>
-          <p className="skills__section-subtitle">
-            Tech Stack and Engineering Competencies
+          <p className="section-subtitle">
+            Tech Stack, AI Architecture &amp; Engineering Competencies
           </p>
         </div>
         <div className="skills__grid">
-          {skillsData.map((category) => (
+          {categories.map((category) => (
             <div key={category.title} className="skills__category card">
               <h3 className="skills__category-title">{category.title}</h3>
               <ul className="skills__list">
-                {category.skills.map((skill) => (
-                  <li key={skill} className="skills__item">
-                    <span className="skills__bullet">→</span>
-                    {skill}
-                  </li>
-                ))}
+                {Array.isArray(category.skills) &&
+                  category.skills.map((skill) => (
+                    <li key={skill} className="skills__item">
+                      <span className="skills__bullet" aria-hidden="true">→</span>
+                      <span>{skill}</span>
+                    </li>
+                  ))}
               </ul>
             </div>
           ))}

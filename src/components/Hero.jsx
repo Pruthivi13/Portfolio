@@ -1,12 +1,18 @@
+import { Suspense, lazy } from 'react';
 import AvatarSvg from '../assets/profile/avatar.svg';
 import heroData from '../data/hero.json';
-import AnimatedBackground from './AnimatedBackground';
 import './Hero.css';
 
+const AnimatedBackground = lazy(() => import('./AnimatedBackground'));
+
 const Hero = () => {
+  const buttons = Array.isArray(heroData?.buttons) ? heroData.buttons : [];
+
   return (
     <section id="home" className="hero">
-      <AnimatedBackground />
+      <Suspense fallback={null}>
+        <AnimatedBackground />
+      </Suspense>
       <div className="hero__container">
         <div className="hero__content">
           <div className="hero__text">
@@ -17,22 +23,27 @@ const Hero = () => {
             <p className="hero__subtitle">
               {heroData.subtitle}
             </p>
+            {heroData.stack && (
+              <p className="hero__stack">
+                {heroData.stack}
+              </p>
+            )}
             <p className="hero__description">
               {heroData.description}
             </p>
             <div className="hero__buttons">
-              {heroData.buttons.map((button, index) => (
-                <a 
-                  key={index}
-                  href={button.href} 
+              {buttons.map((button, index) => (
+                <a
+                  key={button.href || button.text || index}
+                  href={button.href}
                   className={`btn ${button.isPrimary ? 'btn-filled' : ''}`}
                   target={button.isExternal ? '_blank' : undefined}
                   rel={button.isExternal ? 'noopener noreferrer' : undefined}
                   download={button.download ? 'Pruthiviraj_Sahu_Resume.pdf' : undefined}
                 >
                   {button.text}
-                  {!button.isPrimary && (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  {button.isExternal && (
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
                       <polyline points="15 3 21 3 21 9"/>
                       <line x1="10" y1="14" x2="21" y2="3"/>
@@ -45,7 +56,15 @@ const Hero = () => {
           <div className="hero__image">
             <div className="hero__image-wrapper">
               <div className="hero__avatar">
-                <img src={AvatarSvg} alt="Profile Avatar" className="hero__avatar-img" />
+                <img
+                  src={AvatarSvg}
+                  alt="Pruthiviraj Sahu profile portrait"
+                  width="400"
+                  height="400"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="hero__avatar-img"
+                />
               </div>
             </div>
           </div>

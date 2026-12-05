@@ -8,7 +8,7 @@
   border: var(--border-width) solid var(--border-color);
   color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
 .dark-mode-toggle:hover {

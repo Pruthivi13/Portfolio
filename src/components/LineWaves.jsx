@@ -1,16 +1,8 @@
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { useEffect, useRef } from 'react';
+import { hexToVec3, normalizeMousePosition } from '../utils/lineWavesMath';
 
 import './LineWaves.css';
-
-function hexToVec3(hex) {
-  const h = hex.replace('#', '');
-  return [
-    parseInt(h.slice(0, 2), 16) / 255,
-    parseInt(h.slice(2, 4), 16) / 255,
-    parseInt(h.slice(4, 6), 16) / 255
-  ];
-}
 
 const vertexShader = `
 attribute vec2 uv;
@@ -147,91 +139,117 @@ export default function LineWaves({
   mouseInfluence = 2.0
 }) {
   const containerRef = useRef(null);
+  const programRef = useRef(null);
+  const rendererRef = useRef(null);
+  const meshRef = useRef(null);
+  const enableMouseRef = useRef(true);
+  const targetMouseRef = useRef([0.5, 0.5]);
+  const renderOnceRef = useRef(null);
 
   useEffect(() => {
-    if (!containerRef.current) return;
     const container = containerRef.current;
-    
-    // Pass alpha parameter for transparency
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
-    const gl = renderer.gl;
-    
-    // Clear purely to transparent
-    gl.clearColor(0, 0, 0, 0);
+    if (!container) return;
 
-    let program;
-    let currentMouse = [0.5, 0.5];
-    let targetMouse = [0.5, 0.5];
-
-    function handleMouseMove(e) {
-      if (!gl.canvas) return;
-      const rect = gl.canvas.getBoundingClientRect();
-      targetMouse = [
-        (e.clientX - rect.left) / rect.width,
-        1.0 - (e.clientY - rect.top) / rect.height
-      ];
+    let renderer;
+    let gl;
+    try {
+      renderer = new Renderer({
+        alpha: true,
+        premultipliedAlpha: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 1.5)
+      });
+      gl = renderer.gl;
+      if (!gl || !gl.canvas) return;
+      gl.clearColor(0, 0, 0, 0);
+    } catch {
+      // Gracefully degrade if WebGL is unavailable or blocked
+      return;
     }
-
-    function handleMouseLeave() {
-      targetMouse = [0.5, 0.5];
-    }
-
-    function resize() {
-      if (!container || !gl.canvas) return;
-      renderer.setSize(container.offsetWidth, container.offsetHeight);
-      if (program) {
-        program.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height];
-      }
-    }
-    window.addEventListener('resize', resize);
-
-    resize();
 
     const geometry = new Triangle(gl);
-    const rotationRad = (rotation * Math.PI) / 180;
-    
-    // include transparent: true to correctly composite behind DOM
-    program = new Program(gl, {
+    const program = new Program(gl, {
       vertex: vertexShader,
       fragment: fragmentShader,
       transparent: true,
       uniforms: {
         uTime: { value: 0 },
-        uResolution: { value: [gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height] },
-        uSpeed: { value: speed },
-        uInnerLines: { value: innerLineCount },
-        uOuterLines: { value: outerLineCount },
-        uWarpIntensity: { value: warpIntensity },
-        uRotation: { value: rotationRad },
-        uEdgeFadeWidth: { value: edgeFadeWidth },
-        uColorCycleSpeed: { value: colorCycleSpeed },
-        uBrightness: { value: brightness },
-        uColor1: { value: hexToVec3(color1) },
-        uColor2: { value: hexToVec3(color2) },
-        uColor3: { value: hexToVec3(color3) },
+        uResolution: { value: [1, 1, 1] },
+        uSpeed: { value: 0.3 },
+        uInnerLines: { value: 32.0 },
+        uOuterLines: { value: 36.0 },
+        uWarpIntensity: { value: 1.0 },
+        uRotation: { value: (-45 * Math.PI) / 180 },
+        uEdgeFadeWidth: { value: 0.0 },
+        uColorCycleSpeed: { value: 1.0 },
+        uBrightness: { value: 0.2 },
+        uColor1: { value: [1, 1, 1] },
+        uColor2: { value: [1, 1, 1] },
+        uColor3: { value: [1, 1, 1] },
         uMouse: { value: new Float32Array([0.5, 0.5]) },
-        uMouseInfluence: { value: mouseInfluence },
-        uEnableMouse: { value: enableMouseInteraction }
+        uMouseInfluence: { value: 2.0 },
+        uEnableMouse: { value: true }
       }
     });
 
     const mesh = new Mesh(gl, { geometry, program });
-    container.appendChild(gl.canvas);
+    rendererRef.current = renderer;
+    programRef.current = program;
+    meshRef.current = mesh;
 
-    if (enableMouseInteraction) {
-      window.addEventListener('mousemove', handleMouseMove);
-      window.addEventListener('mouseleave', handleMouseLeave);
+    function resize() {
+      if (!container || !gl.canvas) return;
+      const width = container.offsetWidth;
+      const height = container.offsetHeight;
+      if (width <= 0 || height <= 0) return;
+      renderer.setSize(width, height);
+      const canvasWidth = gl.canvas.width || 1;
+      const canvasHeight = gl.canvas.height || 1;
+      program.uniforms.uResolution.value = [
+        canvasWidth,
+        canvasHeight,
+        canvasWidth / canvasHeight
+      ];
     }
 
-    let animationFrameId;
+    resize();
+    container.appendChild(gl.canvas);
 
-    function update(time) {
-      animationFrameId = requestAnimationFrame(update);
-      program.uniforms.uTime.value = time * 0.001;
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(container);
+    }
+    window.addEventListener('resize', resize);
 
-      if (enableMouseInteraction) {
-        currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
-        currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
+    const currentMouse = [0.5, 0.5];
+    let animationFrameId = null;
+    let isContextLost = false;
+    let isVisible = typeof document !== 'undefined' ? !document.hidden : true;
+    let isInViewport = true;
+    let accumulatedTime = 0;
+    let lastFrameTime = null;
+
+    const motionQuery =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let prefersReducedMotion = Boolean(motionQuery?.matches);
+
+    const renderFrame = (timeMs) => {
+      if (isContextLost) return;
+      if (typeof timeMs === 'number') {
+        if (lastFrameTime !== null) {
+          const dt = Math.min(Math.max((timeMs - lastFrameTime) * 0.001, 0), 0.05);
+          accumulatedTime += dt;
+        }
+        lastFrameTime = timeMs;
+        program.uniforms.uTime.value = accumulatedTime;
+      }
+
+      if (enableMouseRef.current) {
+        const target = targetMouseRef.current;
+        currentMouse[0] += 0.05 * (target[0] - currentMouse[0]);
+        currentMouse[1] += 0.05 * (target[1] - currentMouse[1]);
         program.uniforms.uMouse.value[0] = currentMouse[0];
         program.uniforms.uMouse.value[1] = currentMouse[1];
       } else {
@@ -240,22 +258,179 @@ export default function LineWaves({
       }
 
       renderer.render({ scene: mesh });
+    };
+
+    renderOnceRef.current = () => renderFrame();
+
+    const shouldAnimate = () =>
+      !isContextLost && isVisible && isInViewport && !prefersReducedMotion;
+
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+      lastFrameTime = null;
+    };
+
+    const startLoop = () => {
+      if (!shouldAnimate() || animationFrameId !== null) return;
+      const update = (time) => {
+        if (!shouldAnimate()) {
+          animationFrameId = null;
+          return;
+        }
+        renderFrame(time);
+        animationFrameId = requestAnimationFrame(update);
+      };
+      animationFrameId = requestAnimationFrame(update);
+    };
+
+    const syncAnimationState = () => {
+      if (shouldAnimate()) {
+        startLoop();
+      } else {
+        stopLoop();
+        if (prefersReducedMotion && !isContextLost) {
+          renderFrame(0);
+        }
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      isVisible = !document.hidden;
+      syncAnimationState();
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    let intersectionObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          isInViewport = entries.some((entry) => entry.isIntersecting);
+          syncAnimationState();
+        },
+        { threshold: 0 }
+      );
+      intersectionObserver.observe(container);
     }
-    animationFrameId = requestAnimationFrame(update);
+
+    const handleMotionChange = (event) => {
+      prefersReducedMotion = event.matches;
+      syncAnimationState();
+    };
+    if (motionQuery && typeof motionQuery.addEventListener === 'function') {
+      motionQuery.addEventListener('change', handleMotionChange);
+    }
+
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      isContextLost = true;
+      stopLoop();
+    };
+    const handleContextRestored = () => {
+      isContextLost = false;
+      resize();
+      syncAnimationState();
+    };
+    gl.canvas.addEventListener('webglcontextlost', handleContextLost);
+    gl.canvas.addEventListener('webglcontextrestored', handleContextRestored);
+
+    syncAnimationState();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
+      renderOnceRef.current = null;
+      rendererRef.current = null;
+      programRef.current = null;
+      meshRef.current = null;
+
       window.removeEventListener('resize', resize);
-      if (enableMouseInteraction && gl.canvas) {
-        window.removeEventListener('mousemove', handleMouseMove);
-        window.removeEventListener('mouseleave', handleMouseLeave);
+      resizeObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      intersectionObserver?.disconnect();
+      if (motionQuery && typeof motionQuery.removeEventListener === 'function') {
+        motionQuery.removeEventListener('change', handleMotionChange);
       }
-      if (container && gl.canvas) {
-        container.removeChild(gl.canvas);
+      if (gl.canvas) {
+        gl.canvas.removeEventListener('webglcontextlost', handleContextLost);
+        gl.canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+        if (gl.canvas.parentNode === container) {
+          container.removeChild(gl.canvas);
+        }
       }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [speed, innerLineCount, outerLineCount, warpIntensity, rotation, edgeFadeWidth, colorCycleSpeed, brightness, color1, color2, color3, enableMouseInteraction, mouseInfluence]);
+  }, []);
+
+  useEffect(() => {
+    enableMouseRef.current = enableMouseInteraction;
+    const program = programRef.current;
+    if (!program) return;
+
+    const { uniforms } = program;
+    uniforms.uSpeed.value = speed;
+    uniforms.uInnerLines.value = innerLineCount;
+    uniforms.uOuterLines.value = outerLineCount;
+    uniforms.uWarpIntensity.value = warpIntensity;
+    uniforms.uRotation.value = (rotation * Math.PI) / 180;
+    uniforms.uEdgeFadeWidth.value = edgeFadeWidth;
+    uniforms.uColorCycleSpeed.value = colorCycleSpeed;
+    uniforms.uBrightness.value = brightness;
+    uniforms.uColor1.value = hexToVec3(color1);
+    uniforms.uColor2.value = hexToVec3(color2);
+    uniforms.uColor3.value = hexToVec3(color3);
+    uniforms.uMouseInfluence.value = mouseInfluence;
+    uniforms.uEnableMouse.value = enableMouseInteraction;
+
+    renderOnceRef.current?.();
+  }, [
+    speed,
+    innerLineCount,
+    outerLineCount,
+    warpIntensity,
+    rotation,
+    edgeFadeWidth,
+    colorCycleSpeed,
+    brightness,
+    color1,
+    color2,
+    color3,
+    enableMouseInteraction,
+    mouseInfluence
+  ]);
+
+  useEffect(() => {
+    if (!enableMouseInteraction) {
+      targetMouseRef.current = [0.5, 0.5];
+      return;
+    }
+
+    const handleMouseMove = (e) => {
+      const canvas = rendererRef.current?.gl?.canvas;
+      if (!canvas) return;
+      const normalized = normalizeMousePosition(
+        e.clientX,
+        e.clientY,
+        canvas.getBoundingClientRect()
+      );
+      if (normalized) {
+        targetMouseRef.current = normalized;
+      }
+    };
+
+    const handleMouseLeave = () => {
+      targetMouseRef.current = [0.5, 0.5];
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseleave', handleMouseLeave);
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseleave', handleMouseLeave);
+    };
+  }, [enableMouseInteraction]);
 
   // Swapped w-full h-full to our custom class to emulate Tailwind layout
   return <div ref={containerRef} className="line-waves-container" />;

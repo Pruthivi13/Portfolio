@@ -2,27 +2,30 @@
     "experience": [
         {
             "type": "work",
-            "title": "Java Full-Stack Engineer Intern",
+            "title": "Programmer Analyst Trainee",
             "organization": "Cognizant",
-            "period": "Apr 2026 – Aug 2026",
-            "description": "Developed full-stack applications using Spring Boot, Node.js, and Angular. Focused on building scalable backend services and responsive frontend interfaces.",
-            "skills": ["Spring Boot", "Node.js", "Angular", "Java"]
+            "location": "Chennai & Pune",
+            "period": "Apr 2026 – Present",
+            "description": "Engineered scalable full-stack web applications utilizing Java, Spring Boot, RESTful APIs, and relational databases. Modernized enterprise frontend user interfaces with modular components, improving responsive layout performance and maintainability, alongside automated Apache Maven and JUnit/Mockito workflows.",
+            "skills": ["Java", "Spring Boot", "Angular", "REST APIs", "Apache Maven", "JUnit & Mockito"]
         },
         {
             "type": "work",
             "title": "Front-End Developer Intern",
             "organization": "Oasis Infobyte",
-            "period": "Sep 2023 – Oct 2023",
-            "description": "Developed responsive web applications using React and modern CSS frameworks.",
-            "skills": ["React", "JavaScript", "CSS3"]
+            "location": "Remote",
+            "period": "May 2024 – Jun 2024",
+            "description": "Built responsive, cross-browser web interfaces using ReactJS, JavaScript, HTML5, and CSS3. Optimized frontend asset loading and UI rendering speeds for seamless interaction across devices.",
+            "skills": ["React", "JavaScript", "HTML5", "CSS3"]
         },
         {
             "type": "work",
-            "title": "Core Photo Editor",
-            "organization": "SOA Photography Club",
-            "period": "2022 – 2025",
-            "description": "Led visual content creation and photo editing for university events and publications.",
-            "skills": ["Adobe Lightroom", "Photoshop"]
+            "title": "Core Photo & Video Editor",
+            "organization": "SOA Photography Club, ITER",
+            "location": "Bhubaneswar",
+            "period": "Dec 2022 – Nov 2025",
+            "description": "Directed post-production digital workflows using Adobe Lightroom and Premiere Pro for promotional and event media assets. Boosted viewer engagement and social media interaction by 25%.",
+            "skills": ["Adobe Lightroom", "Adobe Premiere Pro", "Visual Content"]
         }
     ],
     "education": [
@@ -30,19 +33,73 @@
             "degree": "B.Tech – Computer Science & Information Technology",
             "institution": "ITER, Siksha 'O' Anusandhan University",
             "period": "2022 – 2026",
-            "grade": "CGPA: 9.39"
+            "grade": "CGPA: 8.71"
         },
         {
-            "degree": "Senior Secondary (CBSE – PCM)",
+            "degree": "Senior Secondary (CBSE – Class XII, PCM)",
             "institution": "Kendriya Vidyalaya, Sambalpur",
             "period": "2020 – 2022",
-            "grade": "96%"
+            "grade": "96.0%"
         },
         {
-            "degree": "Secondary (CBSE)",
+            "degree": "Secondary (CBSE – Class X)",
             "institution": "Kendriya Vidyalaya, Sambalpur",
             "period": "2009 – 2020",
             "grade": "95.2%"
+        }
+    ],
+    "certifications": [
+        {
+            "title": "OpenAI Cyber Solutions Practitioner",
+            "issuer": "OpenAI",
+            "date": "Nov 2026 – Nov 2027",
+            "credentialId": "202011944",
+            "url": "https://oaipartnernetwork.credential.net/3308144d-731a-41fe-92b1-98bd0131f844"
+        },
+        {
+            "title": "ChatGPT Deployment Practitioner",
+            "issuer": "OpenAI",
+            "date": "Nov 2026 – Nov 2027",
+            "credentialId": "201977718",
+            "url": "https://oaipartnernetwork.credential.net/29047f0d-a487-4dcc-8cd3-95f1884e8bd2"
+        },
+        {
+            "title": "ChatGPT Solutions Practitioner",
+            "issuer": "OpenAI",
+            "date": "Nov 2026 – Nov 2027",
+            "credentialId": "201767791",
+            "url": "https://oaipartnernetwork.credential.net/baf5253a-c3b9-4be5-8a25-62be7865fb88"
+        },
+        {
+            "title": "Codex Solutions Practitioner",
+            "issuer": "OpenAI",
+            "date": "Nov 2026 – Nov 2027",
+            "credentialId": "201709587",
+            "url": "https://oaipartnernetwork.credential.net/cf58ab1c-fdc6-494f-b4bb-f2a03f9237ee"
+        },
+        {
+            "title": "Claude Code: Building Faster with AI, from Prototype to Prod",
+            "issuer": "Udemy",
+            "date": "May 2026",
+            "credentialId": "UC-ac975b03-de08-4942-923f-a7eb67d3a1a1",
+            "url": "https://ude.my/UC-ac975b03-de08-4942-923f-a7eb67d3a1a1"
+        },
+        {
+            "title": "The Complete Full-Stack Web Development Bootcamp",
+            "issuer": "Udemy",
+            "date": "Mar 2025",
+            "credentialId": "UC-a3e0071f-f604-48cb-9838-ad53082f868c",
+            "url": "https://www.udemy.com/certificate/UC-a3e0071f-f604-48cb-9838-ad53082f868c/"
+        },
+        {
+            "title": "Real World Problem Challenge – Participation Certificate",
+            "issuer": "Tata Elxsi",
+            "url": "https://dashboard.gradpartners.in/public/certificates/6151625c-c676-418b-9dcf-bb640666dcdf"
+        },
+        {
+            "title": "Google DevFest & Cloud Community Day",
+            "issuer": "Google Developer Groups",
+            "date": "2024"
         }
     ]
 }

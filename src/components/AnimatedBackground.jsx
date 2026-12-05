@@ -1,35 +1,14 @@
 import { useState, useEffect } from 'react';
+import { getInitialTheme, subscribeToThemeChange } from '../utils/theme';
 import LineWaves from './LineWaves';
 
 export default function AnimatedBackground() {
-  const [theme, setTheme] = useState(() => {
-    if (typeof document !== 'undefined') {
-      const current = document.documentElement.getAttribute('data-theme');
-      if (current) return current;
-      const saved = localStorage.getItem('theme');
-      if (saved) return saved;
-      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    return 'light';
-  });
+  const [theme, setTheme] = useState(() => getInitialTheme());
 
   useEffect(() => {
-    // Watch for theme changes
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (mutation.attributeName === 'data-theme') {
-          const newTheme = document.documentElement.getAttribute('data-theme') || 'light';
-          setTheme(newTheme);
-        }
-      });
+    return subscribeToThemeChange((nextTheme) => {
+      setTheme(nextTheme);
     });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme']
-    });
-
-    return () => observer.disconnect();
   }, []);
 
   const isDark = theme === 'dark';
@@ -54,16 +33,14 @@ export default function AnimatedBackground() {
 
   return (
     <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0 }}>
-      <div 
+      <div
         style={{
           position: 'absolute',
           inset: 0,
           backgroundColor: isDark ? 'rgba(15, 15, 15, 0.65)' : 'rgba(255, 255, 255, 0.75)',
           zIndex: 1,
-          pointerEvents: 'none',
-          backdropFilter: 'blur(4px)',
-          WebkitBackdropFilter: 'blur(4px)'
-        }} 
+          pointerEvents: 'none'
+        }}
       />
       <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
         <LineWaves

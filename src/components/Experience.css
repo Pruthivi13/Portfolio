@@ -1,19 +1,8 @@
 .experience {
   background-color: var(--bg-secondary);
   border-top: var(--border-width) solid var(--border-color);
-}
-
-.experience__section-header {
-  border-left: 4px solid var(--text-primary);
-  padding-left: 24px;
-  margin-top: 16px;
-  margin-bottom: 48px;
-}
-
-.experience__section-subtitle {
-  font-size: 1.05rem;
-  color: var(--text-secondary);
-  margin-top: 8px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 850px;
 }
 
 .experience__grid {
@@ -35,6 +24,7 @@
   justify-content: center;
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   border: var(--border-width) solid var(--border-color);
   background-color: var(--bg-primary);
   color: var(--text-primary);
@@ -107,19 +97,20 @@
 
 .experience__period {
   font-family: var(--font-primary);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-primary);
-  padding: 4px 12px;
+  padding: 4px 10px;
   border: 2px solid var(--border-color);
   background-color: var(--bg-secondary);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .experience__title {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   margin-bottom: 4px;
 }
 
@@ -129,12 +120,19 @@
   font-weight: 600;
   text-transform: uppercase;
   color: var(--text-secondary);
+  margin-bottom: 0;
+}
+
+.experience__location {
+  font-weight: 500;
+  opacity: 0.85;
 }
 
 .experience__desc {
   font-size: 0.95rem;
   line-height: 1.6;
   color: var(--text-secondary);
+  margin-bottom: 0;
 }
 
 .experience__skills {
@@ -145,7 +143,7 @@
 }
 
 .experience__grade-wrapper {
-  margin-top: 16px;
+  margin-top: 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -165,23 +163,140 @@
   color: var(--text-primary);
 }
 
-/* Mobile Styles */
-@media (max-width: 768px) {
+/* Certifications Subsection */
+.experience__certs {
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: var(--border-width) solid var(--border-color);
+}
+
+.experience__certs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.experience__cert-item {
+  padding: 20px;
+  border: var(--border-width) solid var(--border-color);
+  background-color: var(--bg-primary);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.experience__cert-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.experience__cert-title {
+  font-family: var(--font-primary);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.experience__cert-detail {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.experience__cert-id {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.experience__cert-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  font-family: var(--font-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.experience__cert-link:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+  opacity: 1;
+}
+
+/* Tablet & Mobile Styles */
+@media (max-width: 900px) {
   .experience__grid {
     grid-template-columns: 1fr;
     gap: 40px;
   }
 
+  .experience__certs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .experience__certs-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .experience__cert-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .experience__cert-link {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
   .experience__timeline {
     padding-left: 16px;
+    gap: 22px;
   }
 
   .experience__timeline-node {
     left: -22px;
+    top: 24px;
+  }
+
+  .experience__item {
+    padding: 20px 16px;
+    box-shadow: 5px 5px 0 var(--border-color);
+  }
+
+  .experience__item:hover {
+    transform: translate(2px, 2px);
+    box-shadow: 3px 3px 0 var(--border-color);
   }
 
   .experience__item-header {
     flex-direction: column;
     gap: 8px;
+  }
+
+  .experience__period {
+    white-space: normal;
+  }
+
+  .experience__certs {
+    margin-top: 40px;
+    padding-top: 32px;
   }
 }
