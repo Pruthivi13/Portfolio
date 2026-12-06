@@ -1,23 +1,23 @@
 {
-    "title": "Hello.",
-    "name": "Pruthiviraj",
-    "subtitle": "PROGRAMMER ANALYST TRAINEE AT COGNIZANT • FULL-STACK SOFTWARE ENGINEER",
-    "stack": "JAVA • SPRING BOOT • ANGULAR • REACT • TYPESCRIPT • PYTHON (FASTAPI)",
-    "description": "I build tools that solve problems—plain and simple. Focused on enterprise UI modernization, Agentic AI, and accessible full-stack systems.",
-    "avatarImage": "avatar.svg",
-    "resumePdf": "",
-    "resumeLink": "https://drive.google.com/file/d/1CKpGhmPrFeAOCaenDhqS8x3UFS9-35rW/view?usp=sharing",
-    "buttons": [
-        {
-            "text": "View Projects",
-            "href": "#projects",
-            "isPrimary": true
-        },
-        {
-            "text": "View Resume",
-            "href": "https://drive.google.com/file/d/1CKpGhmPrFeAOCaenDhqS8x3UFS9-35rW/view?usp=sharing",
-            "isPrimary": false,
-            "isExternal": true
-        }
-    ]
+  "title": "Hey there!",
+  "name": "Pruthiviraj",
+  "subtitle": "PROGRAMMER ANALYST TRAINEE AT COGNIZANT • FULL-STACK SOFTWARE ENGINEER",
+  "stack": "JAVA • SPRING BOOT • ANGULAR • REACT • TYPESCRIPT • PYTHON (FASTAPI)",
+  "description": "I build tools that solve problems—plain and simple. Focused on enterprise UI modernization, Agentic AI, and accessible full-stack systems.",
+  "avatarImage": "avatar.svg",
+  "resumePdf": "",
+  "resumeLink": "https://drive.google.com/file/d/1CKpGhmPrFeAOCaenDhqS8x3UFS9-35rW/view?usp=sharing",
+  "buttons": [
+    {
+      "text": "View Projects",
+      "href": "#projects",
+      "isPrimary": true
+    },
+    {
+      "text": "View Resume",
+      "href": "https://drive.google.com/file/d/1CKpGhmPrFeAOCaenDhqS8x3UFS9-35rW/view?usp=sharing",
+      "isPrimary": false,
+      "isExternal": true
+    }
+  ]
 }
