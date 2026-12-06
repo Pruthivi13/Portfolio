@@ -1,0 +1,1804 @@
+/*
+ * Portfolio Studio — Monochrome Industrial Design System for Decap CMS 3.19.0
+ * Scoped exclusively to /admin/ (zero leakage into the public Vite application bundle).
+ *
+ * Targets semantic HTML/ARIA roles first (#nc-root header, nav, aside, main,
+ * [role="dialog"], [role="menu"], [role="menuitem"], input, textarea, select, button).
+ * Where Decap CMS 3.19.0 renders styled primitives without fixed public classes,
+ * attribute prefix selectors ([class*="..."]) match Decap 3.19.0 Emotion component labels
+ * verified against cdn.jsdelivr.net/npm/decap-cms@3.19.0/dist/decap-cms.js.
+ */
+
+:root {
+  --studio-font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --studio-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --studio-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Light Mode Tokens (matches src/styles/globals.css) */
+  --studio-bg: #f5f5f5;
+  --studio-surface: #ffffff;
+  --studio-surface-subtle: #fafafa;
+  --studio-surface-elevated: #ffffff;
+  --studio-surface-hover: #eeeeee;
+  --studio-text: #111111;
+  --studio-text-muted: #555555;
+  --studio-border: #111111;
+  --studio-border-subtle: #d0d0d0;
+  --studio-border-muted: #cccccc;
+  --studio-cta-bg: #111111;
+  --studio-cta-text: #ffffff;
+  --studio-cta-hover-bg: #2a2a2a;
+  --studio-overlay: rgba(15, 15, 15, 0.72);
+  --studio-checker-a: #ececec;
+  --studio-checker-b: #ffffff;
+
+  /* Utilitarian Editorial Status Colors (AA contrast on light surfaces) */
+  --studio-status-saved-bg: #ecfdf5;
+  --studio-status-saved-ink: #14532d;
+  --studio-status-saved-border: #15803d;
+  --studio-status-review-bg: #fefce8;
+  --studio-status-review-ink: #713f12;
+  --studio-status-review-border: #a16207;
+  --studio-status-ready-bg: #111111;
+  --studio-status-ready-ink: #ffffff;
+  --studio-status-danger-bg: #fef2f2;
+  --studio-status-danger-solid: #991b1b;
+  --studio-status-danger-ink: #991b1b;
+  --studio-status-danger-border: #b91c1c;
+
+  --studio-radius: 0px;
+  --studio-radius-sm: 2px;
+  --studio-border-w: 2px;
+  --studio-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  /* Dark Mode Tokens (matches portfolio [data-theme="dark"] + WCAG 2.2 AA contrast) */
+  --studio-bg: #0f0f0f;
+  --studio-surface: #161616;
+  --studio-surface-subtle: #121212;
+  --studio-surface-elevated: #1f1f1f;
+  --studio-surface-hover: #272727;
+  --studio-text: #f5f5f5;
+  --studio-text-muted: #b3b3b3;
+  --studio-border: #f5f5f5;
+  --studio-border-subtle: #383838;
+  --studio-border-muted: #444444;
+  --studio-cta-bg: #f5f5f5;
+  --studio-cta-text: #0f0f0f;
+  --studio-cta-hover-bg: #dedede;
+  --studio-overlay: rgba(0, 0, 0, 0.82);
+  --studio-checker-a: #242424;
+  --studio-checker-b: #191919;
+
+  --studio-status-saved-bg: #052e16;
+  --studio-status-saved-ink: #86efac;
+  --studio-status-saved-border: #4ade80;
+  --studio-status-review-bg: #291d04;
+  --studio-status-review-ink: #fde047;
+  --studio-status-review-border: #facc15;
+  --studio-status-ready-bg: #f5f5f5;
+  --studio-status-ready-ink: #0f0f0f;
+  --studio-status-danger-bg: #2c0b0e;
+  --studio-status-danger-solid: #991b1b;
+  --studio-status-danger-ink: #fca5a5;
+  --studio-status-danger-border: #f87171;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   1. Base Reset, Scrollbars & Accessibility Focus
+   ========================================================================== */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+  font-family: var(--studio-font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#nc-root {
+  min-height: calc(100dvh - 48px);
+  background-color: var(--studio-bg);
+  color: var(--studio-text);
+}
+
+#nc-root ::selection {
+  background-color: var(--studio-cta-bg);
+  color: var(--studio-cta-text);
+}
+
+/* Sharp, accessible monochrome keyboard focus indicator across all Studio, Decap, and modal elements */
+:focus-visible,
+:is(#studio-topbar, #cms-auth-banner, #nc-root, [role='dialog']) :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--studio-text) !important;
+  outline-offset: 2px !important;
+}
+
+[role='dialog']:focus,
+[role='dialog']:focus-visible {
+  outline: none !important;
+}
+
+/* Custom subtle monochrome scrollbars */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--studio-bg);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--studio-border-muted);
+    border: 1px solid var(--studio-bg);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--studio-text-muted);
+  }
+}
+
+/* ==========================================================================
+   2. Portfolio Studio Identity Bar (#studio-topbar)
+   ========================================================================== */
+
+.studio-topbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px max(24px, env(safe-area-inset-right)) 4px max(24px, env(safe-area-inset-left));
+  background-color: var(--studio-surface);
+  color: var(--studio-text);
+  border-bottom: var(--studio-border-w) solid var(--studio-border);
+}
+
+.studio-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--studio-text);
+}
+
+.studio-topbar__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 2px solid var(--studio-border);
+  background-color: var(--studio-surface);
+}
+
+.studio-topbar__logo img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+:root[data-theme='dark'] .studio-topbar__logo img {
+  filter: invert(1);
+}
+
+.studio-topbar__title-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.studio-topbar__title {
+  font-family: var(--studio-font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.studio-topbar__meta {
+  font-family: var(--studio-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: var(--studio-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-topbar__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.studio-topbar__mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid var(--studio-border-muted);
+  background-color: var(--studio-bg);
+  color: var(--studio-text-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.studio-topbar__theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--studio-border-w) solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background-color: var(--studio-surface);
+  color: var(--studio-text);
+  font-family: var(--studio-font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--studio-ease), color 140ms var(--studio-ease);
+}
+
+.studio-topbar__theme-btn:hover {
+  background-color: var(--studio-cta-bg);
+  color: var(--studio-cta-text);
+}
+
+@media (max-width: 720px) {
+  .studio-topbar__meta,
+  .studio-topbar__mode {
+    display: none;
+  }
+  .studio-topbar {
+    padding: 4px 12px;
+  }
+  .studio-topbar__theme-btn {
+    min-height: 44px;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 375px) {
+  .studio-topbar {
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .studio-topbar__title {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+  }
+}
+
+/* ==========================================================================
+   3. 401 Token-Expiry & Auth Recovery Banner (#cms-auth-banner)
+   ========================================================================== */
+
+.cms-auth-banner {
+  position: relative;
+  z-index: 30;
+  background-color: var(--studio-status-review-bg);
+  color: var(--studio-status-review-ink);
+  border-bottom: var(--studio-border-w) solid var(--studio-status-review-border);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--studio-font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.cms-auth-banner[hidden] {
+  display: none !important;
+}
+
+.cms-auth-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cms-auth-banner__btn {
+  appearance: none;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: var(--studio-border-w) solid var(--studio-border);
+  border-radius: var(--studio-radius);
+  background-color: var(--studio-cta-bg);
+  color: var(--studio-cta-text);
+  font-family: var(--studio-font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cms-auth-banner__btn--secondary {
+  background-color: var(--studio-surface);
+  color: var(--studio-text);
+}
+
+.cms-auth-banner__btn[hidden] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   4. Authentication / Login Screen (Decap 3.19 StyledAuthenticationPage)
+   ========================================================================== */
+
+#nc-root [class*='StyledAuthenticationPage'] {
+  min-height: calc(100dvh - 48px);
+  height: auto !important;
+  padding: 36px 20px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: var(--studio-bg) !important;
+  background-image:
+    linear-gradient(to right, rgba(128, 128, 128, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 128, 0.08) 1px, transparent 1px) !important;
+  background-size: 32px 32px !important;
+  color: var(--studio-text) !important;
+  gap: 0 !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage']::before {
+  content: 'PORTFOLIO STUDIO · GITHUB EDITORIAL ACCESS';
+  display: inline-block;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  margin-bottom: 14px;
+  padding: 6px 12px;
+  border: 1px solid var(--studio-border-muted);
+  background-color: var(--studio-surface);
+  color: var(--studio-text-muted);
+  font-family: var(--studio-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] > span[class*='CustomIconWrapper'] {
+  width: 112px !important;
+  height: 112px !important;
+  margin: 0 0 22px 0 !important;
+  padding: 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: var(--studio-surface) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  box-shadow: 6px 6px 0 var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] > span[class*='CustomIconWrapper'] img {
+  width: 68px !important;
+  height: 68px !important;
+  object-fit: contain !important;
+}
+
+:root[data-theme='dark'] #nc-root [class*='StyledAuthenticationPage'] > span[class*='CustomIconWrapper'] img {
+  filter: invert(1);
+}
+
+#nc-root [class*='StyledAuthenticationPage'] button[class*='LoginButton'] {
+  min-width: min(320px, calc(100vw - 40px)) !important;
+  max-width: calc(100vw - 32px) !important;
+  min-height: 52px !important;
+  height: auto !important;
+  padding: 12px 24px !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: 4px 4px 0 var(--studio-border-muted) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transition: transform 140ms var(--studio-ease), background-color 140ms var(--studio-ease) !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] button[class*='LoginButton'] > span[class*='LoginButtonIcon'] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+  position: static !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] button[class*='LoginButton'] svg {
+  width: 20px !important;
+  height: 20px !important;
+  fill: var(--studio-cta-text) !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] button[class*='LoginButton']:hover {
+  background-color: var(--studio-cta-hover-bg) !important;
+  transform: translate(-1px, -1px) !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] a[class*='GoBackButtonStyle'] {
+  min-width: min(320px, calc(100vw - 40px)) !important;
+  min-height: 46px !important;
+  margin-top: 12px !important;
+  padding: 10px 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] [class*='GoBackButtonStyle']:hover {
+  background-color: var(--studio-surface-hover) !important;
+}
+
+#nc-root [class*='StyledAuthenticationPage'] [class*='GoBackButtonStyle'] svg {
+  fill: currentColor !important;
+}
+
+/* Tone down Decap pink credit wordmark so monochrome Studio stays cohesive */
+#nc-root [class*='StyledAuthenticationPage'] [class*='NetlifyCreditIcon'],
+#nc-root [class*='StyledAuthenticationPage'] a[href*='decapcms'] {
+  margin-top: 28px !important;
+  filter: grayscale(1) !important;
+  opacity: 0.55 !important;
+  color: var(--studio-text-muted) !important;
+}
+
+:root[data-theme='dark'] #nc-root [class*='StyledAuthenticationPage'] [class*='NetlifyCreditIcon'] {
+  filter: grayscale(1) invert(1) !important;
+}
+
+/* ==========================================================================
+   5. App Header & Account Controls (Decap 3.19 AppHeader)
+   ========================================================================== */
+
+#nc-root header {
+  position: relative !important;
+  z-index: 15 !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border-bottom: 1px solid var(--studio-border-subtle) !important;
+  box-shadow: none !important;
+  height: auto !important;
+  min-height: 54px !important;
+}
+
+#nc-root [class*='AppHeaderContent'] {
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 0 24px !important;
+  min-height: 52px !important;
+}
+
+#nc-root [class*='AppHeaderNavList'] {
+  gap: 4px !important;
+}
+
+#nc-root [class*='AppHeaderNavLink'],
+#nc-root [class*='AppHeaderButton'] {
+  min-height: 44px !important;
+  padding: 8px 14px !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--studio-text-muted) !important;
+  background-color: transparent !important;
+  border: 2px solid transparent !important;
+}
+
+#nc-root a.header-link-active,
+#nc-root [class*='AppHeaderNavLink'][aria-current='page'],
+#nc-root [class*='AppHeaderNavLink'].header-link-active {
+  color: var(--studio-text) !important;
+  background-color: var(--studio-bg) !important;
+  border-bottom: 2px solid var(--studio-border) !important;
+}
+
+#nc-root [class*='AppHeaderNavLink']:is(:hover, :active),
+#nc-root [class*='AppHeaderButton']:is(:hover, :active) {
+  color: var(--studio-text) !important;
+  background-color: var(--studio-surface-hover) !important;
+}
+
+#nc-root :is([class*='AppHeaderNavLink'], [class*='AppHeaderButton']) [class*='IconWrapper'] {
+  color: inherit !important;
+}
+
+#nc-root [class*='AppHeaderNavLink'] svg,
+#nc-root [class*='AppHeaderButton'] svg {
+  display: block;
+  flex-shrink: 0;
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+#nc-root [class*='AppHeaderQuickNewButton'] {
+  min-height: 40px !important;
+  border-radius: var(--studio-radius) !important;
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  font-family: var(--studio-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+#nc-root [class*='AppHeaderSiteLink'],
+#nc-root [class*='AppHeaderTestRepoIndicator'] {
+  color: var(--studio-text-muted) !important;
+  font-family: var(--studio-font-mono) !important;
+  font-size: 0.78rem !important;
+  text-decoration: none !important;
+}
+
+#nc-root [class*='AppHeaderSiteLink']:hover {
+  color: var(--studio-text) !important;
+  text-decoration: underline !important;
+}
+
+#nc-root [class*='AvatarDropdownButton'] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 4px !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='AvatarPlaceholderIcon'] {
+  color: var(--studio-text-muted) !important;
+}
+
+#nc-root [class*='AvatarImage'] {
+  border: 2px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+/* ==========================================================================
+   6. Collections Dashboard, Sidebar & Content Cards
+   ========================================================================== */
+
+#nc-root [class*='AppMainContainer'],
+#nc-root [class*='CollectionContainer'] {
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='CollectionContainer'] {
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 24px 24px 36px !important;
+}
+
+@media (min-width: 901px) {
+  #nc-root [class*='CollectionContainer'] {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 28px !important;
+  }
+  #nc-root [class*='SidebarContainer'] {
+    position: sticky !important;
+    top: 20px !important;
+    left: auto !important;
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    margin: 0 !important;
+  }
+  #nc-root [class*='CollectionMain'] {
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    padding-left: 0 !important;
+    margin: 0 !important;
+  }
+  #nc-root [class*='CollectionTopContainer'],
+  #nc-root [class*='CollectionControlsContainer'],
+  #nc-root ul[class*='CardsGrid'] {
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  #nc-root ul[class*='CardsGrid'] > li,
+  #nc-root li[class*='ListCard-'],
+  #nc-root div[class*='ListCard-'] {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Sidebar */
+#nc-root aside,
+#nc-root [class*='SidebarContainer'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='SidebarHeading'] {
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--studio-text) !important;
+  padding-bottom: 10px !important;
+  border-bottom: 2px solid var(--studio-border) !important;
+}
+
+#nc-root [class*='SearchInput'],
+#nc-root aside input[type='search'],
+#nc-root aside input[type='text'] {
+  min-height: 44px !important;
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+  border: 1px solid var(--studio-border-muted) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-sans) !important;
+  font-size: 0.9375rem !important;
+}
+
+#nc-root [class*='SidebarNavLink'] {
+  min-height: 44px !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: var(--studio-text-muted) !important;
+  border-left: 3px solid transparent !important;
+}
+
+#nc-root [class*='SidebarNavLink'][class*='sidebarNavLinkActive'],
+#nc-root [class*='SidebarNavLink'][aria-current='page'] {
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+  border-left: 4px solid var(--studio-border) !important;
+  font-weight: 700 !important;
+}
+
+#nc-root [class*='SidebarNavLink']:is(:hover, :active) {
+  background-color: var(--studio-surface-hover) !important;
+  color: var(--studio-text) !important;
+}
+
+/* Collection Header Card */
+#nc-root [class*='CollectionTopContainer'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-left-width: 5px !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='CollectionTopHeading'] {
+  font-family: var(--studio-font-display) !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='CollectionTopDescription'] {
+  font-family: var(--studio-font-sans) !important;
+  color: var(--studio-text-muted) !important;
+  font-size: 0.9rem !important;
+}
+
+#nc-root [class*='ViewControlsSection'] {
+  gap: 8px;
+}
+
+#nc-root [class*='ViewControlsButton'] {
+  display: grid !important;
+  place-items: center !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: var(--studio-radius) !important;
+  color: var(--studio-text-muted) !important;
+  background-color: var(--studio-surface) !important;
+  border: 1px solid var(--studio-border-muted) !important;
+}
+
+#nc-root [class*='ViewControlsButton']:is(:hover, :focus-visible, :active) {
+  background-color: var(--studio-surface-hover) !important;
+  color: var(--studio-text) !important;
+  border-color: var(--studio-border) !important;
+}
+
+#nc-root [class*='ViewControlsButton'] svg {
+  display: block;
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+/* Keep grid cards and their spacing within the width of the collection controls. */
+#nc-root ul[class*='CardsGrid']:has(> li[class*='GridCard-']) {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  width: 100% !important;
+  padding: 0 !important;
+  margin-inline: 0 !important;
+}
+
+#nc-root ul[class*='CardsGrid'] > li[class*='GridCard-'] {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+/* List and grid entry cards */
+#nc-root li[class*='ListCard-'],
+#nc-root div[class*='ListCard-'],
+#nc-root li[class*='GridCard-'],
+#nc-root div[class*='GridCard-'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border-muted) !important;
+  border-left: 4px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+  transition: border-color 140ms var(--studio-ease) !important;
+}
+
+#nc-root :is(li, div):is([class*='ListCard-'], [class*='GridCard-']):is(:hover, :focus-within, :active) {
+  border-color: var(--studio-border) !important;
+  background-color: var(--studio-surface-hover) !important;
+}
+
+#nc-root a[class*='ListCardLink'],
+#nc-root a[class*='GridCardLink'] {
+  background-color: transparent !important;
+  color: var(--studio-text) !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: 54px !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+#nc-root a[class*='GridCardLink'] [class*='CardBody'] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Decap's card text fade uses a white shadow over the card surface. */
+#nc-root a[class*='GridCardLink'] [class*='CardBody']::after {
+  content: none !important;
+}
+
+#nc-root h2[class*='ListCardTitle'],
+#nc-root [class*='ListCardTitle'],
+#nc-root [class*='CardHeading'] {
+  border: none !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='CardBody'],
+#nc-root [class*='CollectionLabel'] {
+  color: var(--studio-text-muted) !important;
+  font-family: var(--studio-font-sans) !important;
+}
+
+/* ==========================================================================
+   7. Editor Toolbar, SplitPane, Inputs, Objects & List Controls
+   ========================================================================== */
+
+#nc-root [class*='ToolbarContainer'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border-bottom: var(--studio-border-w) solid var(--studio-border) !important;
+  box-shadow: none !important;
+}
+
+#nc-root a[class*='ToolbarSectionBackLink'] {
+  color: var(--studio-text) !important;
+}
+
+#nc-root a[class*='ToolbarSectionBackLink']:is(:hover, :focus-visible, :active) {
+  background-color: var(--studio-surface-hover) !important;
+}
+
+#nc-root [class*='BackCollection'] {
+  font-family: var(--studio-font-display) !important;
+  font-weight: 600 !important;
+  font-size: 0.85rem !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='BackArrow'] {
+  color: var(--studio-text) !important;
+}
+
+/* Save status badge ("CHANGES SAVED" / "UNSAVED CHANGES") */
+#nc-root [class*='BackStatus'] {
+  font-family: var(--studio-font-mono) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: var(--studio-status-review-ink) !important;
+}
+
+#nc-root [class*='BackStatusUnchanged'],
+#nc-root [class*='textBadgeSuccess'] {
+  color: var(--studio-status-saved-ink) !important;
+}
+
+/* Save / Publish / Status primary toolbar actions */
+#nc-root [class*='PublishedButton'],
+#nc-root [class*='SaveButton'],
+#nc-root [class*='StatusButton'],
+#nc-root [class*='PublishButton'] {
+  min-height: 42px !important;
+  padding: 6px 32px 6px 16px !important;
+  border-radius: var(--studio-radius) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='SaveButton']:hover,
+#nc-root [class*='StatusButton']:hover,
+#nc-root [class*='PublishButton']:hover {
+  background-color: var(--studio-cta-hover-bg) !important;
+}
+
+#nc-root [class*='StyledToolbarButton'],
+#nc-root [class*='ToolbarButton'][class*='Delete'] {
+  min-height: 42px !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+#nc-root [class*='ToolbarButton'][class*='Delete'] {
+  background-color: var(--studio-status-danger-bg) !important;
+  color: var(--studio-status-danger-ink) !important;
+  border: var(--studio-border-w) solid var(--studio-status-danger-border) !important;
+}
+
+#nc-root [class*='ToolbarButton'][class*='Delete']:hover {
+  background-color: var(--studio-status-danger-solid) !important;
+  color: #ffffff !important;
+}
+
+#nc-root button:disabled,
+#nc-root button[aria-disabled='true'],
+[role='dialog'] button:disabled,
+[role='dialog'] button[aria-disabled='true'] {
+  opacity: 0.42 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+
+#nc-root button[class*='PublishedButton'],
+#nc-root a[class*='PreviewLink'] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 8px 12px !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  white-space: nowrap;
+}
+
+#nc-root a[class*='PreviewLink'] {
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  text-decoration: none !important;
+}
+
+#nc-root button[class*='PublishedButton']:is(:hover, :active) {
+  background-color: var(--studio-surface-hover) !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root a[class*='PreviewLink']:is(:hover, :active) {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+}
+
+#nc-root a[class*='PreviewLink'] > span {
+  margin: 0 !important;
+  color: inherit !important;
+}
+
+#nc-root a[class*='PreviewLink'] [class*='IconWrapper'] {
+  position: static;
+  width: 14px;
+  height: 14px;
+}
+
+#nc-root a[class*='PreviewLink'] svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+/* Editor SplitPane & Control Pane */
+#nc-root [class*='EditorContainer'],
+#nc-root div:is([class*='-Editor '], [class$='-Editor']),
+#nc-root [class*='ControlPaneContainer'] {
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='StyledSplitPane'] {
+  background-color: var(--studio-bg) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='PreviewPaneContainer']:not([class*='ControlPaneContainer']) {
+  background-color: var(--studio-surface) !important;
+}
+
+#nc-root [class*='PreviewPaneFrame'] {
+  background-color: var(--studio-surface) !important;
+}
+
+/* Preview and scroll sync toggles */
+#nc-root button[class*='EditorToggle'],
+#nc-root [class*='ButtonRound'] {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: var(--studio-radius) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  box-shadow: none !important;
+}
+
+#nc-root button[class*='EditorToggle'] {
+  display: inline-grid !important;
+  place-items: center;
+  padding: 0 !important;
+}
+
+#nc-root button[class*='EditorToggle']:is(:hover, :active),
+#nc-root [class*='ButtonRound']:hover {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+}
+
+#nc-root [class*='EditorToggle'] [class*='IconWrapper'] {
+  display: grid;
+  place-items: center;
+  width: 18px !important;
+  height: 18px !important;
+  color: inherit !important;
+}
+
+#nc-root [class*='EditorToggle'] svg {
+  display: block;
+  width: 18px !important;
+  height: 18px !important;
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
+@media (min-width: 901px) {
+  body:has(#nc-root [class*='EditorContainer']) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  #nc-root:has([class*='EditorContainer']) {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  #nc-root [class*='EditorContainer'] {
+    height: 100% !important;
+  }
+}
+
+@media (max-width: 900px) {
+  #nc-root [class*='EditorContainer'] {
+    position: relative !important;
+    padding-top: 0 !important;
+  }
+
+  #nc-root a[class*='ToolbarSectionBackLink'] {
+    min-height: 44px;
+    padding-inline: 0 !important;
+    border-inline-end: 0 !important;
+  }
+
+  #nc-root [class*='ToolbarSectionMain'] {
+    gap: 8px !important;
+  }
+
+  #nc-root [class*='ToolbarSectionMain'] > :is([class*='ToolbarSubSectionFirst'], [class*='ToolbarSubSectionLast']) {
+    flex: 0 1 auto;
+    width: auto !important;
+  }
+
+  #nc-root [class*='PreviewButtonContainer'] {
+    margin-inline: 0 !important;
+  }
+
+  #nc-root [class*='ToolbarSectionMeta'] [class*='SettingsWrapper'] {
+    max-width: 100%;
+    gap: 8px;
+  }
+
+  #nc-root [class*='ToolbarSectionMeta'] [class*='AppHeaderSiteLink'] {
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: 0 !important;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #nc-root [class*='ViewControls']:has(> button[class*='EditorToggle']) {
+    position: static !important;
+    display: flex !important;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  #nc-root button[class*='EditorToggle'] {
+    margin: 0 !important;
+  }
+}
+
+/* Form Field Containers & Labels (clean editorial label above 2px input; avoid ControlTopbar box-in-box) */
+#nc-root [class*='ControlContainer'] {
+  margin-top: 22px !important;
+  background-color: transparent !important;
+}
+
+#nc-root [class*='ControlTopbar'] {
+  max-width: 100% !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 0 6px 0 !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#nc-root label[class*='FieldLabel'] {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 3px 0 3px 10px !important;
+  border: none !important;
+  border-left: 3px solid var(--studio-border) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  color: var(--studio-text) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+#nc-root label[class*='FieldLabel']::after,
+#nc-root [class*='FieldLabel']::before {
+  display: none !important;
+}
+
+#nc-root [class*='ControlHint'] {
+  margin-top: 6px !important;
+  font-family: var(--studio-font-sans) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.5 !important;
+  color: var(--studio-text-muted) !important;
+}
+
+#nc-root [class*='ControlErrorsList'] {
+  margin: 6px 0 0 !important;
+  padding: 8px 12px !important;
+  list-style: none !important;
+  background-color: var(--studio-status-danger-bg) !important;
+  color: var(--studio-status-danger-ink) !important;
+  border: 1px solid var(--studio-status-danger-border) !important;
+  border-left-width: 4px !important;
+  font-family: var(--studio-font-sans) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+
+/* Inputs, Textareas, Select & Markdown Editor Surface (including inputs omitting explicit type attr) */
+#nc-root [class*='TextControl'],
+#nc-root [class*='ControlContainer'] input:not([type='checkbox']):not([type='radio']):not([type='file']),
+#nc-root [class*='ControlContainer'] textarea,
+#nc-root [class*='ControlContainer'] select {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-sans) !important;
+  font-size: 0.9375rem !important;
+  line-height: 1.55 !important;
+  box-shadow: none !important;
+  transition: background-color 140ms var(--studio-ease), border-color 140ms var(--studio-ease) !important;
+}
+
+#nc-root [class*='ControlContainer'] input:focus,
+#nc-root [class*='ControlContainer'] textarea:focus,
+#nc-root [class*='ControlContainer'] select:focus {
+  background-color: var(--studio-surface-elevated) !important;
+}
+
+/* DateTime / Number / Select Dropdown Control */
+#nc-root [class*='control'][class*='css-'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+/* Boolean Toggle Switch -> Brutalist Architectural Switch */
+#nc-root [class*='ToggleContainer'] {
+  background-color: var(--studio-surface) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  padding: 12px 16px !important;
+}
+
+#nc-root [class*='ToggleBackground'] {
+  border-radius: var(--studio-radius) !important;
+  background-color: var(--studio-border-muted) !important;
+  border: 2px solid var(--studio-border) !important;
+}
+
+#nc-root [class*='ToggleHandle'] {
+  border-radius: var(--studio-radius) !important;
+  background-color: var(--studio-surface) !important;
+  border: 2px solid var(--studio-border) !important;
+}
+
+/* Object & List Control Containers + Expand/Add/Drag Bars */
+#nc-root [class*='ControlContainer'] > div {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#nc-root [class*='TopBarContainer'] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 14px !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='ExpandButtonContainer'] {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#nc-root [class*='StyledList'] {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Decap gives the list wrapper and expanded item body separate light surfaces. */
+:root[data-theme='dark'] #nc-root [class*='ControlContainer'] > div:has(> [class*='TopBarContainer'] + div > [class*='SortableListItem']),
+:root[data-theme='dark'] #nc-root [class*='SortableListItem'] > [class*='StyledListItemTopBar'] ~ div:not([class*='NestedObjectLabel']) {
+  background-color: var(--studio-surface) !important;
+  border-color: var(--studio-border-muted) !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='ListItem'],
+#nc-root [class*='SortableListItem'] {
+  background-color: var(--studio-surface) !important;
+  border: var(--studio-border-w) solid var(--studio-border-muted) !important;
+  border-radius: var(--studio-radius) !important;
+  color: var(--studio-text) !important;
+  margin-top: 10px !important;
+}
+
+#nc-root [class*='ListItem']:focus-within,
+#nc-root [class*='SortableListItem']:focus-within {
+  border-color: var(--studio-border) !important;
+}
+
+#nc-root [class*='StyledListItemTopBar'] {
+  max-width: 100% !important;
+  background-color: var(--studio-surface-subtle) !important;
+  color: var(--studio-text) !important;
+  border-bottom: 1px solid var(--studio-border-subtle) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+#nc-root [class*='ListItem'] > div:not([class*='StyledListItemTopBar']) {
+  min-width: 0 !important;
+}
+
+#nc-root [class*='NestedObjectLabel'] {
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  color: var(--studio-text) !important;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme='dark'] #nc-root [class*='SortableListItem'] > [class*='NestedObjectLabel'] {
+  background-color: var(--studio-surface-elevated) !important;
+}
+
+#nc-root [class*='TopBarButton'],
+#nc-root [class*='ExpandButton'] {
+  min-width: 36px !important;
+  min-height: 36px !important;
+  color: var(--studio-text) !important;
+  background-color: transparent !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+#nc-root [class*='TopBarButton']:hover,
+#nc-root [class*='ExpandButton']:hover {
+  background-color: var(--studio-surface-hover) !important;
+}
+
+#nc-root [class*='StyledListItemTopBar'] [class*='TopBarButton']:last-of-type:hover {
+  background-color: var(--studio-status-danger-bg) !important;
+  color: var(--studio-status-danger-ink) !important;
+}
+
+#nc-root [class*='AddButton'] {
+  min-height: 40px !important;
+  padding: 6px 14px !important;
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+/* File / Image Upload Widget inside Editor */
+#nc-root [class*='ControlContainer'] > div:has([class*='ImageWrapper']),
+#nc-root [class*='ControlContainer'] > div:has([class*='FileWidgetButton']) {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border-color: var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+#nc-root [class*='FileWidgetButton'] {
+  min-height: 40px !important;
+  border-radius: var(--studio-radius) !important;
+  border: 2px solid var(--studio-border) !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+#nc-root [class*='FileWidgetButton']:hover {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+}
+
+#nc-root [class*='FileWidgetButtonRemove'] {
+  background-color: var(--studio-status-danger-bg) !important;
+  color: var(--studio-status-danger-ink) !important;
+  border-color: var(--studio-status-danger-border) !important;
+}
+
+#nc-root [class*='FileWidgetButtonRemove']:hover {
+  background-color: var(--studio-status-danger-solid) !important;
+  color: #ffffff !important;
+}
+
+/* Keep checkerboard crisp in both themes; never alter uploaded artwork colors */
+#nc-root [class*='ImageWrapper'],
+#nc-root [class*='checkerboard'] {
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  background-color: var(--studio-checker-b) !important;
+  background-image:
+    linear-gradient(45deg, var(--studio-checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--studio-checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--studio-checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--studio-checker-a) 75%) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0 !important;
+}
+
+/* ==========================================================================
+   8. Editorial Workflow Board (Draft / In Review / Ready)
+   ========================================================================== */
+
+#nc-root [class*='WorkflowContainer'] {
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 24px 20px !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='WorkflowTop'] {
+  background-color: var(--studio-surface) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-left-width: 5px !important;
+  border-radius: var(--studio-radius) !important;
+  padding: 18px 20px !important;
+  margin-bottom: 20px !important;
+}
+
+#nc-root [class*='WorkflowTopHeading'] {
+  font-family: var(--studio-font-display) !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='WorkflowTopDescription'] {
+  color: var(--studio-text-muted) !important;
+}
+
+#nc-root [class*='WorkflowListContainer'] {
+  background-color: var(--studio-surface) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='ColumnHeader'] {
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--studio-text) !important;
+  background-color: var(--studio-bg) !important;
+  border-bottom: var(--studio-border-w) solid var(--studio-border) !important;
+  padding: 12px 16px !important;
+}
+
+#nc-root [class*='WorkflowCardContainer'] {
+  background-color: var(--studio-surface-subtle) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border-muted) !important;
+  border-left: 4px solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+#nc-root [class*='WorkflowCardContainer']:hover {
+  border-color: var(--studio-border) !important;
+}
+
+#nc-root [class*='WorkflowCardContainer'] [class*='CardTitle'] {
+  font-family: var(--studio-font-display) !important;
+  font-weight: 700 !important;
+  color: var(--studio-text) !important;
+}
+
+#nc-root [class*='WorkflowCardContainer'] [class*='CardCollection'],
+#nc-root [class*='WorkflowCardContainer'] [class*='CardDateContainer'] {
+  font-family: var(--studio-font-mono) !important;
+  font-size: 0.78rem !important;
+  color: var(--studio-text-muted) !important;
+}
+
+/* ==========================================================================
+   9. Dropdowns, Context Menus, Media Library & Confirmation Modals
+   ========================================================================== */
+
+[role='menu'],
+#nc-root [class*='DropdownList'],
+div[class*='DropdownList'] {
+  background-color: var(--studio-surface-elevated) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: 4px 4px 0 var(--studio-border) !important;
+  padding: 4px !important;
+}
+
+[role='menuitem'],
+[class*='DropdownList'] li,
+[class*='DropdownList'] button {
+  min-height: 44px !important;
+  border-radius: var(--studio-radius) !important;
+  color: var(--studio-text) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.8125rem !important;
+  font-weight: 600 !important;
+}
+
+[role='menuitem'] *,
+[class*='DropdownList'] *,
+[role='menuitem'] svg,
+[role='menuitem'] svg path,
+[class*='DropdownList'] svg,
+[class*='DropdownList'] svg path {
+  fill: currentColor !important;
+  stroke: currentColor !important;
+  color: inherit !important;
+}
+
+[role='menuitem']:hover,
+[class*='DropdownList'] li:hover,
+[class*='DropdownList'] button:hover {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+}
+
+/* Backdrop & Modal Shell (Desktop + Theme Support; Mobile geometry remains in mobile.css) */
+div:has(> [role='dialog']) {
+  background-color: var(--studio-overlay) !important;
+}
+
+[role='dialog'],
+[role='dialog'] > div,
+[role='dialog'] [class*='StyledModal'] {
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+}
+
+[role='dialog'] {
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: 8px 8px 0 var(--studio-border) !important;
+}
+
+:root[data-theme='dark'] [role='dialog'] {
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.78) !important;
+}
+
+[role='dialog'] [class*='StyledModal'] {
+  border: none !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: none !important;
+}
+
+[role='dialog'] [class*='StyledHeader'],
+[role='dialog'] [class*='HeaderContainer'] {
+  border-bottom: var(--studio-border-w) solid var(--studio-border) !important;
+}
+
+[role='dialog'] h1,
+[role='dialog'] h2,
+[role='dialog'] [class*='StyledHeaderTitle'] {
+  font-family: var(--studio-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  color: var(--studio-text) !important;
+}
+
+[role='dialog'] [class*='StyledDropZone'] {
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+  border: 2px dashed var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+[role='dialog'] [class*='StyledDropText'],
+[role='dialog'] [class*='StyledDropSubtext'] {
+  color: var(--studio-text-muted) !important;
+}
+
+/* Media Cards & Search input dark-mode polish */
+[role='dialog'] [class*='CardGrid'],
+[role='dialog'] [class*='CardGridContainer'] {
+  background-color: var(--studio-surface) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[role='dialog'] [class*='CardGrid'] > div {
+  background-color: var(--studio-surface-subtle) !important;
+  color: var(--studio-text) !important;
+  border: 2px solid var(--studio-border-muted) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+[role='dialog'] [class*='CardGrid'] > div:hover,
+[role='dialog'] [class*='CardGrid'] > div:focus-within {
+  border-color: var(--studio-border) !important;
+}
+
+[role='dialog'] [class*='CardText'] {
+  font-family: var(--studio-font-mono) !important;
+  font-size: 0.78rem !important;
+  color: var(--studio-text) !important;
+}
+
+[role='dialog'] [class*='CardImageWrapper'] {
+  background-color: var(--studio-checker-b) !important;
+  background-image:
+    linear-gradient(45deg, var(--studio-checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--studio-checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--studio-checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--studio-checker-a) 75%) !important;
+  background-size: 16px 16px !important;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0 !important;
+  border-bottom: 1px solid var(--studio-border-muted) !important;
+}
+
+/* Dialog Inputs & Buttons */
+[role='dialog'] [class*='SearchContainer'],
+[role='dialog'] [class*='InputContainer'] {
+  background-color: transparent !important;
+  border: none !important;
+}
+
+[role='dialog'] input:not([type='checkbox']):not([type='radio']):not([type='file']) {
+  min-height: 44px !important;
+  background-color: var(--studio-bg) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-sans) !important;
+  box-shadow: none !important;
+}
+
+[role='dialog'] input::placeholder {
+  color: var(--studio-text-muted) !important;
+  opacity: 1 !important;
+}
+
+[role='dialog'] label[class*='UploadButton'],
+[role='dialog'] button[class*='UploadButton'],
+[role='dialog'] button[class*='InsertButton'],
+[role='dialog'] button[class*='StyledButtonPrimary'] {
+  min-height: 44px !important;
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+[role='dialog'] button[class*='ActionButton'],
+[role='dialog'] button[class*='StyledButtonSecondary'] {
+  min-height: 44px !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+[role='dialog'] button[class*='DeleteButton'],
+[role='dialog'] button[class*='StyledDeleteButton'] {
+  min-height: 44px !important;
+  background-color: var(--studio-status-danger-bg) !important;
+  color: var(--studio-status-danger-ink) !important;
+  border: var(--studio-border-w) solid var(--studio-status-danger-border) !important;
+  border-radius: var(--studio-radius) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+[role='dialog'] button[aria-label='Close'] {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  background-color: var(--studio-surface) !important;
+  color: var(--studio-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+}
+
+@media (min-width: 901px) {
+  [role='dialog'] {
+    position: relative !important;
+  }
+  [role='dialog'] button[aria-label='Close'] {
+    position: absolute !important;
+    top: 14px !important;
+    right: 16px !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: 4 !important;
+  }
+  [role='dialog'] > div:first-of-type {
+    padding-right: 64px !important;
+  }
+}
+
+[role='dialog'] button[aria-label='Close']:hover {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+}
+
+@media (max-width: 768px) {
+  #nc-root [class*='CollectionContainer'] {
+    padding: 16px 12px 24px !important;
+  }
+  #nc-root [class*='ControlPaneContainer'],
+  #nc-root div:is([class*='-Editor '], [class$='-Editor']) {
+    padding: 8px 12px 24px !important;
+    max-width: 100vw !important;
+  }
+  #nc-root [class*='ControlTopbar'] {
+    padding: 0 0 6px 0 !important;
+  }
+  #nc-root [class*='AddButton'] {
+    width: auto !important;
+    max-width: 100% !important;
+  }
+  #nc-root [class*='WorkflowContainer'] {
+    padding: 16px 12px !important;
+  }
+  #nc-root [class*='WorkflowContainer'] > div:last-child {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+  }
+  #nc-root [class*='WorkflowListContainer'] {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   10. Toastify Notifications, Empty & Loading States
+   ========================================================================== */
+
+#nc-root .Toastify__toast {
+  background-color: var(--studio-cta-bg) !important;
+  color: var(--studio-cta-text) !important;
+  border: var(--studio-border-w) solid var(--studio-border) !important;
+  border-radius: var(--studio-radius) !important;
+  box-shadow: 4px 4px 0 var(--studio-border-muted) !important;
+  font-family: var(--studio-font-display) !important;
+  font-size: 0.875rem !important;
+}
+
+#nc-root .Toastify__toast--error {
+  background-color: var(--studio-status-danger-solid) !important;
+  color: #ffffff !important;
+  border-color: var(--studio-status-danger-border) !important;
+}
+
+#nc-root [class*='EmptyMessageContainer'],
+#nc-root [class*='StyledEmpty'],
+#nc-root [class*='StyledLoading'] {
+  color: var(--studio-text-muted) !important;
+  font-family: var(--studio-font-display) !important;
+}
+
+/* ==========================================================================
+   11. Reduced Motion Support
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

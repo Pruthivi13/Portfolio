@@ -1,0 +1,133 @@
+/*
+ * Portfolio Studio — Preview Frame Stylesheet
+ * Loaded inside Decap CMS Preview iframe via CMS.registerPreviewStyle('/admin/preview.css').
+ * Matches public portfolio typography and monochrome surface system without bundling public CSS/WebGL.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  --preview-bg: #ffffff;
+  --preview-surface: #f5f5f5;
+  --preview-surface-alt: #fafafa;
+  --preview-ink: #111111;
+  --preview-muted: #555555;
+  --preview-border: #111111;
+  --preview-border-soft: #d4d4d4;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --preview-bg: #111111;
+  --preview-surface: #1a1a1a;
+  --preview-surface-alt: #161616;
+  --preview-ink: #f5f5f5;
+  --preview-muted: #b0b0b0;
+  --preview-border: #f5f5f5;
+  --preview-border-soft: #383838;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--preview-bg);
+  color: var(--preview-ink);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.frame-content {
+  padding: 20px;
+}
+
+.frame-content::before {
+  content: 'STUDIO PREVIEW SURFACE · DRAFT STATE — PUBLISH TO UPDATE LIVE SITE';
+  display: block;
+  margin-bottom: 18px;
+  margin-right: 104px;
+  padding: 9px 12px;
+  background-color: var(--preview-surface);
+  color: var(--preview-ink);
+  border: 2px solid var(--preview-border);
+  border-left-width: 5px;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .frame-content::before {
+    margin-right: 0;
+  }
+}
+
+[class*='PreviewContainer'] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+[class*='WidgetPreviewContainer'] {
+  padding: 14px 16px;
+  background-color: var(--preview-surface-alt);
+  border: 1px solid var(--preview-border-soft);
+  border-left: 3px solid var(--preview-border);
+  color: var(--preview-ink);
+  word-break: break-word;
+}
+
+[class*='WidgetPreviewContainer'] strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--preview-muted);
+}
+
+[class*='WidgetPreviewContainer'] img {
+  display: block;
+  max-width: 100%;
+  max-height: 280px;
+  width: auto;
+  height: auto;
+  margin-top: 8px;
+  padding: 8px;
+  background-color: #ffffff;
+  border: 2px solid var(--preview-border);
+  object-fit: contain;
+}
+
+[class*='WidgetPreviewContainer'] ul,
+[class*='WidgetPreviewContainer'] ol {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+[class*='WidgetPreviewContainer'] a {
+  color: var(--preview-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+[class*='WidgetPreviewContainer'] h1,
+[class*='WidgetPreviewContainer'] h2,
+[class*='WidgetPreviewContainer'] h3 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  color: var(--preview-ink);
+  margin: 0 0 8px;
+}

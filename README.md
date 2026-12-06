@@ -81,6 +81,28 @@ npm test
 
 ## 📝 Content Management
 
+### Update the portfolio from your phone
+
+1. Open the editor in Safari or Chrome. Tap **Login with GitHub** and sign in as `Pruthivi13`. Bookmark this page for future edits. [Open Portfolio Studio](https://portfolio-ivory-sigma-60.vercel.app/admin/)
+2. Under **Contents → Portfolio Content**, open the entry you want. Use the chevron beside a list item to expand it. Tap the eye icon to show the draft preview, then scroll below the form to see it on a phone.
+3. Tap **Save** to keep your edit as a draft. **Changes saved** confirms the save. When you're ready to update the public site, tap **Publish → Publish now** to merge the draft into `main`. [Decap publishing workflow](https://decapcms.org/docs/editorial-workflows/)
+4. After the production deployment finishes, refresh the public site and check your edits. If they are missing, check whether the draft still has an open pull request or whether the deployment is still building. [Live portfolio](https://portfolio-ivory-sigma-60.vercel.app/) · [GitHub pull requests](https://github.com/Pruthivi13/Portfolio/pulls) · [Vercel dashboard](https://vercel.com/dashboard)
+
+#### Open a specific editor
+
+- Update your greeting, bio, profile illustration, résumé, or hero buttons. [Hero, Profile & Résumé](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/hero)
+- Add a project or edit its description, screenshot, demo, and source links. [Projects](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/projects)
+- Add skills or reorganize skill categories. [Technical Skills](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/skills)
+- Update work history, education, or credentials. [Experience, Education & Certifications](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/experience)
+- Update social links and footer details. [Contact & Social Links](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/contact)
+- Update the quick-access links for GitHub, LinkedIn, résumé, email, or YouTube. [Quick Links](https://portfolio-ivory-sigma-60.vercel.app/admin/#/collections/portfolio/entries/quicklinks)
+
+To replace your résumé, upload a PDF under **Résumé PDF Upload** or edit **External Résumé URL**. If both are set, the uploaded PDF takes priority. Use PNG, JPG, or WebP for images and keep uploads under 5 MB.
+
+The temporary Wi-Fi preview is read-only. Use the [hosted editor](https://portfolio-ivory-sigma-60.vercel.app/admin/) to save and publish changes.
+
+### Content files
+
 All portfolio content is managed through JSON files in `src/data/`:
 
 - **`hero.json`** — Greeting, role subtitle, tech stack summary, bio, and CTA buttons (including Google Drive resume link)

@@ -5,11 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-    <title>Content Manager | Pruthiviraj Sahu Portfolio</title>
+    <title>Portfolio Studio | Pruthiviraj Sahu</title>
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('studio-theme') || localStorage.getItem('theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0f0f0f' : '#ffffff');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="stylesheet" href="/admin/mobile.css" />
+    <link rel="stylesheet" href="/admin/studio.css" />
   </head>
   <body>
-    <noscript>JavaScript is required to run the Content Manager.</noscript>
+    <noscript>JavaScript is required to run Portfolio Studio.</noscript>
+    <div id="studio-topbar" class="studio-topbar" role="region" aria-label="Portfolio Studio Controls">
+      <a class="studio-topbar__brand" href="#/">
+        <span class="studio-topbar__logo" aria-hidden="true">
+          <img src="/icons/icon.svg" alt="" width="22" height="22" />
+        </span>
+        <span class="studio-topbar__title-group">
+          <span class="studio-topbar__title">Portfolio Studio</span>
+          <span class="studio-topbar__meta">Pruthivi13/Portfolio · Editorial CMS</span>
+        </span>
+      </a>
+      <div class="studio-topbar__actions">
+        <span id="studio-mode-badge" class="studio-topbar__mode">GitHub Editorial</span>
+        <button
+          type="button"
+          id="studio-theme-toggle"
+          class="studio-topbar__theme-btn"
+          aria-pressed="false"
+          aria-label="Toggle Dark or Light Studio theme"
+        >
+          <span id="studio-theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
     <div id="cms-auth-banner" class="cms-auth-banner" role="alert" aria-live="assertive" hidden>
       <span id="cms-auth-banner-text"></span>
       <div class="cms-auth-banner__actions">
@@ -80,6 +127,72 @@
         var params = new URLSearchParams(window.location.search);
         var isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
         var forceProd = params.get('prod') === '1';
+
+        var modeBadge = document.getElementById('studio-mode-badge');
+        if (modeBadge) {
+          modeBadge.textContent = isLocalHost && !forceProd ? 'Local Sandbox' : 'GitHub Editorial';
+        }
+
+        function applyPreviewTheme(theme) {
+          try {
+            var frames = document.querySelectorAll('#nc-root iframe');
+            for (var f = 0; f < frames.length; f++) {
+              var doc = frames[f].contentDocument;
+              if (doc && doc.documentElement) {
+                doc.documentElement.setAttribute('data-theme', theme);
+              }
+            }
+          } catch (e) {}
+        }
+
+        function setStudioTheme(theme) {
+          var next = theme === 'dark' ? 'dark' : 'light';
+          document.documentElement.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('studio-theme', next);
+          } catch (e) {}
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute('content', next === 'dark' ? '#0f0f0f' : '#ffffff');
+          }
+          var toggleBtn = document.getElementById('studio-theme-toggle');
+          var toggleLabel = document.getElementById('studio-theme-label');
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+          }
+          if (toggleLabel) {
+            toggleLabel.textContent = next === 'dark' ? 'Light' : 'Dark';
+          }
+          applyPreviewTheme(next);
+        }
+
+        setStudioTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+        var themeToggleBtn = document.getElementById('studio-theme-toggle');
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme');
+            setStudioTheme(current === 'dark' ? 'light' : 'dark');
+          });
+        }
+
+        if (typeof MutationObserver === 'function') {
+          var previewObserver = new MutationObserver(function () {
+            var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            var frames = document.querySelectorAll('#nc-root iframe');
+            for (var i = 0; i < frames.length; i++) {
+              var frame = frames[i];
+              if (!frame.__studioThemeBound) {
+                frame.__studioThemeBound = true;
+                frame.addEventListener('load', function () {
+                  applyPreviewTheme(document.documentElement.getAttribute('data-theme') || 'light');
+                });
+              }
+            }
+            applyPreviewTheme(currentTheme);
+          });
+          previewObserver.observe(document.body, { childList: true, subtree: true });
+        }
 
         // Handle 8-hour GitHub App token expiration without discarding unsaved form edits
         var expiredToken = null;
@@ -234,6 +347,10 @@
         }
 
         if (!window.CMS) return;
+
+        if (typeof window.CMS.registerPreviewStyle === 'function') {
+          window.CMS.registerPreviewStyle('/admin/preview.css');
+        }
 
         window.CMS.init(
           isLocalHost && !forceProd
