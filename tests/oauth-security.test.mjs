@@ -344,3 +344,152 @@ test('GET /api/callback accepts repo-scoped Pruthivi13 token, discards refresh_t
   assert.ok(!res.body.includes(BASE_ENV.OAUTH_CLIENT_SECRET));
   assert.ok(!res.body.includes(BASE_ENV.OAUTH_STATE_SECRET));
 });
+
+test('structured auth logging emits distinct sanitized codes and strips sensitive keys', async () => {
+  const { logAuthEvent } = await import('../api/_lib/oauth.js');
+  const entries = [];
+  const mockLogger = {
+    info: (m) => entries.push(JSON.parse(m)),
+    warn: (m) => entries.push(JSON.parse(m)),
+    error: (m) => entries.push(JSON.parse(m)),
+  };
+
+  logAuthEvent(mockLogger, 'error', {
+    endpoint: 'callback',
+    code: 'GITHUB_TOKEN_EXCHANGE_REJECTED',
+    status: 401,
+    githubError: 'incorrect_client_credentials',
+    access_token: 'ghu_never_log',
+    refresh_token: 'ghr_never_log',
+    clientSecret: 'secret_never_log',
+    authorizationCode: 'code_never_log',
+    cookie: 'cookie_never_log',
+    rawBody: '{"secret":"no"}',
+    arbitraryCustomField: 'must_not_appear',
+  });
+
+  // Also test unlisted arbitrary strings passed under allowlisted keys
+  logAuthEvent(mockLogger, 'error', {
+    endpoint: 'callback',
+    code: 'GITHUB_TOKEN_EXCHANGE_REJECTED',
+    status: 401,
+    githubError: 'ghu_leaked_secret_string',
+    errorName: 'SecretInjectedError',
+  });
+
+  assert.equal(entries.length, 2);
+  const entry = entries[0];
+  assert.equal(entry.code, 'GITHUB_TOKEN_EXCHANGE_REJECTED');
+  assert.equal(entry.status, 401);
+  assert.equal(entry.githubError, 'incorrect_client_credentials');
+  assert.equal(entries[1].githubError, 'unknown_github_error');
+  assert.equal(entries[1].errorName, 'UnexpectedError');
+  const serialized = JSON.stringify(entries);
+  for (const forbidden of [
+    'ghu_never_log',
+    'ghr_never_log',
+    'secret_never_log',
+    'code_never_log',
+    'cookie_never_log',
+    'rawBody',
+    'must_not_appear',
+    'ghu_leaked_secret_string',
+    'SecretInjectedError',
+  ]) {
+    assert.ok(!serialized.includes(forbidden), `Sensitive or unlisted value leaked: ${forbidden}`);
+  }
+});
+
+test('GET /api/callback logs sanitized GitHub error on token exchange rejection without leaking code or secret', async () => {
+  const now = 1_700_000_000_000;
+  const state = createSignedState({ secret: BASE_ENV.OAUTH_STATE_SECRET, nowMs: now });
+  const logs = [];
+  const mockLogger = {
+    info: (m) => logs.push(JSON.parse(m)),
+    warn: (m) => logs.push(JSON.parse(m)),
+    error: (m) => logs.push(JSON.parse(m)),
+  };
+
+  const mockFetch = async () =>
+    new Response(
+      JSON.stringify({
+        error: 'incorrect_client_credentials',
+        error_description: 'The client_id and/or client_secret passed are incorrect.',
+      }),
+      { status: 200 }
+    );
+
+  const res = createMockRes();
+  await handleCallbackRequest(
+    {
+      method: 'GET',
+      url: `/api/callback?code=secret-auth-code-xyz&state=${encodeURIComponent(state)}`,
+      headers: {
+        host: 'portfolio-ivory-sigma-60.vercel.app',
+        'x-forwarded-proto': 'https',
+        cookie: `${STATE_COOKIE_NAME}=${encodeURIComponent(state)}`,
+      },
+    },
+    res,
+    { env: BASE_ENV, fetchImpl: mockFetch, nowMs: now + 10_000, logger: mockLogger }
+  );
+
+  assert.equal(res.statusCode, 401);
+  assert.ok(res.body.includes('Reference: GITHUB_TOKEN_EXCHANGE_REJECTED'));
+  const logged = logs.find((e) => e.code === 'GITHUB_TOKEN_EXCHANGE_REJECTED');
+  assert.ok(logged);
+  assert.equal(logged.githubError, 'incorrect_client_credentials');
+  const allLogStr = JSON.stringify(logs);
+  assert.ok(!allLogStr.includes('secret-auth-code-xyz'));
+  assert.ok(!allLogStr.includes(BASE_ENV.OAUTH_CLIENT_SECRET));
+  assert.ok(!allLogStr.includes(BASE_ENV.OAUTH_STATE_SECRET));
+});
+
+test('GET /api/callback logs distinct installation HTTP failure code cleanly', async () => {
+  const now = 1_700_000_000_000;
+  const state = createSignedState({ secret: BASE_ENV.OAUTH_STATE_SECRET, nowMs: now });
+  const logs = [];
+  const mockLogger = {
+    info: (m) => logs.push(JSON.parse(m)),
+    warn: (m) => logs.push(JSON.parse(m)),
+    error: (m) => logs.push(JSON.parse(m)),
+  };
+
+  const mockFetch = async (url) => {
+    if (url.includes('/login/oauth/access_token')) {
+      return new Response(JSON.stringify({ access_token: 'ghu_tok_123' }), { status: 200 });
+    }
+    if (url === 'https://api.github.com/user') {
+      return new Response(JSON.stringify({ login: 'Pruthivi13' }), { status: 200 });
+    }
+    if (url === 'https://api.github.com/repos/pruthivi13/portfolio') {
+      return new Response(JSON.stringify({ permissions: { push: true } }), { status: 200 });
+    }
+    if (url.startsWith('https://api.github.com/user/installations')) {
+      return new Response(JSON.stringify({ message: 'Forbidden' }), { status: 403 });
+    }
+    return new Response('{}', { status: 404 });
+  };
+
+  const res = createMockRes();
+  await handleCallbackRequest(
+    {
+      method: 'GET',
+      url: `/api/callback?code=valid-code&state=${encodeURIComponent(state)}`,
+      headers: {
+        host: 'portfolio-ivory-sigma-60.vercel.app',
+        'x-forwarded-proto': 'https',
+        cookie: `${STATE_COOKIE_NAME}=${encodeURIComponent(state)}`,
+      },
+    },
+    res,
+    { env: BASE_ENV, fetchImpl: mockFetch, nowMs: now + 10_000, logger: mockLogger }
+  );
+
+  assert.equal(res.statusCode, 403);
+  assert.ok(res.body.includes('Reference: GITHUB_APP_INSTALLATIONS_FETCH_FAILED'));
+  const logged = logs.find((e) => e.code === 'GITHUB_APP_INSTALLATIONS_FETCH_FAILED');
+  assert.ok(logged);
+  assert.equal(logged.githubStatus, 403);
+  assert.ok(!JSON.stringify(logs).includes('ghu_tok_123'));
+});

@@ -6,6 +6,141 @@ export const DEFAULT_ALLOWED_ORIGIN = 'https://portfolio-ivory-sigma-60.vercel.a
 export const DEFAULT_ALLOWED_USERS = ['pruthivi13'];
 export const DEFAULT_TARGET_REPO = 'pruthivi13/portfolio';
 
+const ALLOWED_DIAGNOSTIC_KEYS = new Set([
+  'hasClientId',
+  'hasClientSecret',
+  'hasValidStateSecret',
+  'hasHost',
+  'provider',
+  'authMode',
+  'reason',
+  'hasStateParam',
+  'hasStateCookie',
+  'hasQueryCode',
+  'githubStatus',
+  'githubError',
+  'errorName',
+  'hasLogin',
+  'hasPushPermission',
+  'installationCount',
+  'repositorySelection',
+  'repoCount',
+  'matchesTargetRepo',
+]);
+
+const ALLOWED_ENUM_VALUES = {
+  provider: new Set(['github', 'unsupported']),
+  authMode: new Set(['github_app', 'oauth_app']),
+  reason: new Set([
+    'missing_state',
+    'state_mismatch',
+    'malformed_state',
+    'future_state',
+    'expired_state',
+    'invalid_signature',
+  ]),
+  repositorySelection: new Set(['selected', 'all', 'none']),
+  errorName: new Set([
+    'Error',
+    'TypeError',
+    'SyntaxError',
+    'AbortError',
+    'FetchError',
+    'TimeoutError',
+    'UnexpectedError',
+  ]),
+  githubError: new Set([
+    'access_denied',
+    'application_suspended',
+    'bad_verification_code',
+    'incorrect_client_credentials',
+    'invalid_client',
+    'invalid_grant',
+    'invalid_request',
+    'interaction_required',
+    'login_required',
+    'missing_access_token',
+    'redirect_uri_mismatch',
+    'server_error',
+    'temporarily_unavailable',
+    'unauthorized_client',
+    'unsupported_grant_type',
+    'unverified_user_email',
+    'unknown_github_error',
+  ]),
+};
+
+/**
+ * Map GitHub OAuth error codes strictly to known identifiers so arbitrary
+ * strings can never enter server logs.
+ */
+export function sanitizeIdentifier(value, { kind = 'githubError' } = {}) {
+  const allowSet = ALLOWED_ENUM_VALUES[kind];
+  if (typeof value !== 'string') {
+    return kind === 'githubError' ? 'unknown_github_error' : null;
+  }
+  const normalized = value.trim().toLowerCase();
+  if (kind === 'errorName') {
+    const exactName = value.trim();
+    return ALLOWED_ENUM_VALUES.errorName.has(exactName) ? exactName : 'UnexpectedError';
+  }
+  if (allowSet && allowSet.has(normalized)) {
+    return normalized;
+  }
+  if (kind === 'githubError') return 'unknown_github_error';
+  if (kind === 'provider') return 'unsupported';
+  if (kind === 'repositorySelection') return 'none';
+  return null;
+}
+
+/**
+ * Emit structured JSON diagnostics to Vercel Runtime Logs using strict field
+ * and value allowlists so secrets, tokens, codes, cookies, or raw strings
+ * can never leak via keys or values.
+ */
+export function logAuthEvent(
+  logger,
+  level,
+  { endpoint, code, status, ...meta } = {}
+) {
+  const safeMeta = {};
+  for (const [key, val] of Object.entries(meta)) {
+    if (!ALLOWED_DIAGNOSTIC_KEYS.has(key) || val === undefined) continue;
+    if (typeof val === 'boolean') {
+      safeMeta[key] = val;
+    } else if (typeof val === 'number' && Number.isFinite(val)) {
+      safeMeta[key] = val;
+    } else if (typeof val === 'string') {
+      if (key in ALLOWED_ENUM_VALUES) {
+        const mapped = sanitizeIdentifier(val, { kind: key });
+        if (mapped !== null) safeMeta[key] = mapped;
+      }
+    }
+  }
+
+  const safeEndpoint = endpoint === 'auth' || endpoint === 'callback' ? endpoint : 'unknown';
+  const safeCode =
+    typeof code === 'string' && /^[A-Z0-9_]+$/.test(code) ? code : 'OAUTH_UNSPECIFIED';
+  const safeStatus = typeof status === 'number' && Number.isInteger(status) ? status : 500;
+
+  const entry = JSON.stringify({
+    scope: 'decap-cms-auth',
+    endpoint: safeEndpoint,
+    code: safeCode,
+    status: safeStatus,
+    ...safeMeta,
+  });
+
+  const target = logger || console;
+  if (level === 'error' && typeof target.error === 'function') {
+    target.error(entry);
+  } else if (level === 'warn' && typeof target.warn === 'function') {
+    target.warn(entry);
+  } else if (typeof target.info === 'function') {
+    target.info(entry);
+  }
+}
+
 /**
  * Parse comma-separated environment values into trimmed entries.
  */
@@ -292,12 +427,17 @@ export function renderCallbackHtml({
   targetOrigin,
   heading,
   message,
+  diagnosticCode,
   cspNonce = crypto.randomBytes(16).toString('base64'),
 }) {
   const safeStatus = status === 'success' ? 'success' : 'error';
   const serializedContent = JSON.stringify(content).replace(/</g, '\\u003c');
   const serializedOrigin = JSON.stringify(targetOrigin).replace(/</g, '\\u003c');
   const statusText = safeStatus === 'success' ? 'Authentication Complete' : 'Authentication Failed';
+  const safeDiagnosticCode =
+    typeof diagnosticCode === 'string' && /^[A-Z0-9_]+$/.test(diagnosticCode)
+      ? diagnosticCode
+      : '';
 
   const csp = [
     "default-src 'none'",
@@ -350,6 +490,7 @@ export function renderCallbackHtml({
   <main>
     <h1>${escapeHtml(heading || statusText)}</h1>
     <p id="status-msg">${escapeHtml(message || 'Completing sign-in…')}</p>
+    ${safeDiagnosticCode ? `<p class="diag-code">Reference: ${escapeHtml(safeDiagnosticCode)}</p>` : ''}
     <button type="button" id="close-btn">Close window</button>
   </main>
   <script nonce="${cspNonce}">
