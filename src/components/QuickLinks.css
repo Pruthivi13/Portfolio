@@ -43,10 +43,19 @@
   border-right: none;
 }
 
-.quick-links__item:hover {
-  background-color: var(--text-primary);
-  color: var(--bg-primary);
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .quick-links__item:hover {
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+  }
+
+  .quick-links__item:hover .quick-links__arrow {
+    transform: translate(4px, -4px);
+  }
+}
+
+.quick-links__item:active {
+  transform: scale(0.985);
 }
 
 .quick-links__name {
@@ -58,10 +67,6 @@
 .quick-links__arrow {
   flex-shrink: 0;
   transition: transform var(--transition-fast);
-}
-
-.quick-links__item:hover .quick-links__arrow {
-  transform: translate(4px, -4px);
 }
 
 /* Tablet & Mobile 2-column Grid */

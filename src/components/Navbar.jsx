@@ -62,10 +62,14 @@ const Navbar = () => {
       e.preventDefault();
       const targetId = href.slice(1);
       const element = targetId ? document.getElementById(targetId) : null;
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      const behavior = prefersReducedMotion ? 'auto' : 'smooth';
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        element.scrollIntoView({ behavior });
       } else if (!targetId) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior });
       }
     }
     setIsMobileMenuOpen(false);

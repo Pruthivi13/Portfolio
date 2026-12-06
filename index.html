@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👨‍💻</text></svg>" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Pruthiviraj Sahu - Programmer Analyst Trainee at Cognizant and Full-Stack Software Engineer skilled in Java, Spring Boot, Angular, React, TypeScript, Node.js, and Python (FastAPI)." />
     <meta name="keywords" content="Pruthiviraj Sahu, Full-Stack Software Engineer, Java, Spring Boot, Angular, React, TypeScript, Node.js, FastAPI, Agentic AI, Accessibility, Portfolio" />
@@ -38,6 +38,8 @@
           var saved = localStorage.getItem('theme');
           var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute('content', theme === 'dark' ? '#0f0f0f' : '#ffffff');
         } catch (e) {}
       })();
     </script>

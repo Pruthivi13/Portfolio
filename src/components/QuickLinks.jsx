@@ -46,7 +46,7 @@ const QuickLinks = () => {
   return (
     <section className="quick-links">
       <div className="quick-links__container">
-        <h3 className="quick-links__title">Quick links</h3>
+        <h2 className="quick-links__title">Quick links</h2>
         <div className="quick-links__grid">
           {links.map((link) => {
             const isExternal = /^https?:\/\//i.test(link.url || '');

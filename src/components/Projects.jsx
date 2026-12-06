@@ -7,14 +7,25 @@ import {
 } from '../utils/projects';
 import './Projects.css';
 
-// Import all project images
+// Import all project images and responsive WebP variants
 const projectImages = import.meta.glob('../assets/projects/*.png', { eager: true });
+const projectOptimized = import.meta.glob('../assets/projects/optimized/*.webp', { eager: true });
 
 // Helper function to get image URL
 const getImageUrl = (imageName) => {
   if (!imageName) return null;
   const imagePath = `../assets/projects/${imageName}`;
   return projectImages[imagePath]?.default || null;
+};
+
+// Helper function to get responsive WebP srcSet URLs
+const getWebpSources = (imageName) => {
+  if (!imageName) return null;
+  const baseName = imageName.replace(/\.png$/i, '');
+  const w640 = projectOptimized[`../assets/projects/optimized/${baseName}-640.webp`]?.default || null;
+  const w960 = projectOptimized[`../assets/projects/optimized/${baseName}-960.webp`]?.default || null;
+  if (!w640 || !w960) return null;
+  return `${w640} 640w, ${w960} 960w`;
 };
 
 const Projects = () => {
@@ -56,6 +67,7 @@ const Projects = () => {
         <div className="projects__grid">
           {visibleProjects.map((project, projectIndex) => {
             const imageUrl = getImageUrl(project.image);
+            const webpSrcSet = getWebpSources(project.image);
             const techStack = Array.isArray(project.tech)
               ? [...new Set(project.tech)]
               : [];
@@ -90,15 +102,24 @@ const Projects = () => {
                     </div>
                     <div className="project-card__preview">
                       {imageUrl ? (
-                        <img
-                          src={imageUrl}
-                          alt={`${project.title} preview`}
-                          width="960"
-                          height="480"
-                          loading="lazy"
-                          decoding="async"
-                          className="project-card__screenshot"
-                        />
+                        <picture>
+                          {webpSrcSet && (
+                            <source
+                              type="image/webp"
+                              srcSet={webpSrcSet}
+                              sizes="(max-width: 480px) calc(100vw - 32px), (max-width: 820px) calc(100vw - 48px), 560px"
+                            />
+                          )}
+                          <img
+                            src={imageUrl}
+                            alt={`${project.title} preview`}
+                            width="960"
+                            height="480"
+                            loading="lazy"
+                            decoding="async"
+                            className="project-card__screenshot"
+                          />
+                        </picture>
                       ) : (
                         <svg aria-hidden="true" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <rect x="10" y="10" width="180" height="100" stroke="currentColor" strokeWidth="2" fill="none"/>

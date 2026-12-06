@@ -24,7 +24,7 @@ const Footer = () => {
         <div className="section-header">
           <h2 className="section-title">GET IN TOUCH</h2>
           <p className="section-subtitle">
-            Let's collaborate or build something great together
+            Let’s collaborate or build something great together
           </p>
         </div>
 

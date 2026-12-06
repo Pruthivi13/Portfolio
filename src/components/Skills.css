@@ -35,17 +35,12 @@
   align-items: center;
   gap: 12px;
   padding: 10px 0;
-  font-size: 0.95rem;
+  font-size: 1rem;
   border-bottom: 1px solid var(--border-color);
-  transition: transform var(--transition-fast);
 }
 
 .skills__item:last-child {
   border-bottom: none;
-}
-
-.skills__item:hover {
-  transform: translateX(8px);
 }
 
 .skills__bullet {

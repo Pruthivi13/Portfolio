@@ -1,5 +1,7 @@
 import { Suspense, lazy } from 'react';
 import AvatarSvg from '../assets/profile/avatar.svg';
+import Avatar420 from '../assets/profile/avatar-420.webp';
+import Avatar760 from '../assets/profile/avatar-760.webp';
 import heroData from '../data/hero.json';
 import './Hero.css';
 
@@ -18,7 +20,7 @@ const Hero = () => {
           <div className="hero__text">
             <h1 className="hero__title">
               {heroData.title}<br />
-              I'm <span className="hero__name">{heroData.name}.</span>
+              I’m <span className="hero__name">{heroData.name}.</span>
             </h1>
             <p className="hero__subtitle">
               {heroData.subtitle}
@@ -56,15 +58,22 @@ const Hero = () => {
           <div className="hero__image">
             <div className="hero__image-wrapper">
               <div className="hero__avatar">
-                <img
-                  src={AvatarSvg}
-                  alt="Pruthiviraj Sahu profile portrait"
-                  width="400"
-                  height="400"
-                  decoding="async"
-                  fetchPriority="high"
-                  className="hero__avatar-img"
-                />
+                <picture>
+                  <source
+                    type="image/webp"
+                    srcSet={`${Avatar420} 420w, ${Avatar760} 760w`}
+                    sizes="(max-width: 480px) 168px, (max-width: 900px) 200px, 380px"
+                  />
+                  <img
+                    src={AvatarSvg}
+                    alt="Pruthiviraj Sahu profile portrait"
+                    width="380"
+                    height="380"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="hero__avatar-img"
+                  />
+                </picture>
               </div>
             </div>
           </div>

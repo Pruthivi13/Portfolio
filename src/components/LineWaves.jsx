@@ -136,13 +136,16 @@ export default function LineWaves({
   color2 = '#ffffff',
   color3 = '#ffffff',
   enableMouseInteraction = true,
-  mouseInfluence = 2.0
+  mouseInfluence = 2.0,
+  isPaused = false
 }) {
   const containerRef = useRef(null);
   const programRef = useRef(null);
   const rendererRef = useRef(null);
   const meshRef = useRef(null);
   const enableMouseRef = useRef(true);
+  const isPausedRef = useRef(isPaused);
+  const syncAnimationRef = useRef(null);
   const targetMouseRef = useRef([0.5, 0.5]);
   const renderOnceRef = useRef(null);
 
@@ -156,6 +159,7 @@ export default function LineWaves({
       renderer = new Renderer({
         alpha: true,
         premultipliedAlpha: false,
+        preserveDrawingBuffer: true,
         dpr: Math.min(window.devicePixelRatio || 1, 1.5)
       });
       gl = renderer.gl;
@@ -201,6 +205,7 @@ export default function LineWaves({
       const width = container.offsetWidth;
       const height = container.offsetHeight;
       if (width <= 0 || height <= 0) return;
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setSize(width, height);
       const canvasWidth = gl.canvas.width || 1;
       const canvasHeight = gl.canvas.height || 1;
@@ -209,6 +214,7 @@ export default function LineWaves({
         canvasHeight,
         canvasWidth / canvasHeight
       ];
+      renderOnceRef.current?.();
     }
 
     resize();
@@ -263,7 +269,7 @@ export default function LineWaves({
     renderOnceRef.current = () => renderFrame();
 
     const shouldAnimate = () =>
-      !isContextLost && isVisible && isInViewport && !prefersReducedMotion;
+      !isContextLost && isVisible && isInViewport && !prefersReducedMotion && !isPausedRef.current;
 
     const stopLoop = () => {
       if (animationFrameId !== null) {
@@ -291,11 +297,16 @@ export default function LineWaves({
         startLoop();
       } else {
         stopLoop();
-        if (prefersReducedMotion && !isContextLost) {
-          renderFrame(0);
+        if (!isContextLost) {
+          if (prefersReducedMotion) {
+            renderFrame(0);
+          } else if (isPausedRef.current) {
+            renderFrame();
+          }
         }
       }
     };
+    syncAnimationRef.current = syncAnimationState;
 
     const handleVisibilityChange = () => {
       isVisible = !document.hidden;
@@ -340,6 +351,7 @@ export default function LineWaves({
 
     return () => {
       stopLoop();
+      syncAnimationRef.current = null;
       renderOnceRef.current = null;
       rendererRef.current = null;
       programRef.current = null;
@@ -401,7 +413,12 @@ export default function LineWaves({
   ]);
 
   useEffect(() => {
-    if (!enableMouseInteraction) {
+    isPausedRef.current = isPaused;
+    syncAnimationRef.current?.();
+  }, [isPaused]);
+
+  useEffect(() => {
+    if (!enableMouseInteraction || isPaused) {
       targetMouseRef.current = [0.5, 0.5];
       return;
     }
@@ -430,7 +447,7 @@ export default function LineWaves({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [enableMouseInteraction]);
+  }, [enableMouseInteraction, isPaused]);
 
   // Swapped w-full h-full to our custom class to emulate Tailwind layout
   return <div ref={containerRef} className="line-waves-container" />;

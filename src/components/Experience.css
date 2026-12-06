@@ -61,12 +61,6 @@
   background-color: var(--bg-primary);
   border: var(--border-width) solid var(--border-color);
   box-shadow: 8px 8px 0 var(--border-color);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.experience__item:hover {
-  transform: translate(4px, 4px);
-  box-shadow: 4px 4px 0 var(--border-color);
 }
 
 .experience__timeline-node {
@@ -78,11 +72,6 @@
   background-color: var(--bg-primary);
   border: 2px solid var(--border-color);
   z-index: 2;
-  transition: background-color var(--transition-fast);
-}
-
-.experience__item:hover .experience__timeline-node {
-  background-color: var(--text-primary);
 }
 
 .experience__item-header {
@@ -97,8 +86,9 @@
 
 .experience__period {
   font-family: var(--font-primary);
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-primary);
@@ -129,7 +119,7 @@
 }
 
 .experience__desc {
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.6;
   color: var(--text-secondary);
   margin-bottom: 0;
@@ -158,6 +148,7 @@
   font-family: var(--font-primary);
   font-size: 0.9rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-primary);
@@ -223,18 +214,23 @@
   padding: 0 12px;
   border: 1px solid var(--border-color);
   font-family: var(--font-primary);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   flex-shrink: 0;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
-.experience__cert-link:hover {
-  background-color: var(--text-primary);
-  color: var(--bg-primary);
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .experience__cert-link:hover {
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+  }
+}
+
+.experience__cert-link:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 /* Tablet & Mobile Styles */
@@ -279,11 +275,6 @@
   .experience__item {
     padding: 20px 16px;
     box-shadow: 5px 5px 0 var(--border-color);
-  }
-
-  .experience__item:hover {
-    transform: translate(2px, 2px);
-    box-shadow: 3px 3px 0 var(--border-color);
   }
 
   .experience__item-header {

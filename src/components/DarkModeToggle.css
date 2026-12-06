@@ -11,9 +11,16 @@
   transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
 }
 
-.dark-mode-toggle:hover {
-  background-color: var(--text-primary);
-  color: var(--bg-primary);
+@media (hover: hover) and (pointer: fine) {
+  .dark-mode-toggle:hover {
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+    transform: translateY(-1px);
+  }
+}
+
+.dark-mode-toggle:active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .dark-mode-toggle svg {

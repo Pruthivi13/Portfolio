@@ -47,6 +47,10 @@ export function applyTheme(theme, persist = true) {
 
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', normalized);
+    const themeMeta = document.querySelector?.('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', normalized === 'dark' ? '#0f0f0f' : '#ffffff');
+    }
   }
 
   if (persist && typeof localStorage !== 'undefined') {

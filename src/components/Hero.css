@@ -43,12 +43,12 @@
 .hero__name::after {
   content: '';
   position: absolute;
-  bottom: 8px;
+  bottom: 2px;
   left: 0;
   width: 100%;
-  height: 12px;
+  height: clamp(4px, 0.5vw, 7px);
   background-color: var(--text-primary);
-  opacity: 0.1;
+  opacity: 0.14;
   z-index: -1;
 }
 
@@ -120,6 +120,12 @@
   pointer-events: none;
 }
 
+.hero__avatar picture {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .hero__avatar-img {
   width: 100%;
   height: 100%;
@@ -133,11 +139,45 @@
   filter: invert(1);
 }
 
+.hero__motion-toggle {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-color);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__motion-toggle:hover {
+    background-color: var(--text-primary);
+    color: var(--bg-primary);
+    transform: translateY(-1px);
+  }
+}
+
+.hero__motion-toggle:active {
+  transform: translateY(1px) scale(0.985);
+}
+
 /* Tablet & Mobile Styles */
 @media (max-width: 900px) {
+  .hero__container {
+    padding: 48px 24px 80px;
+  }
+
   .hero__content {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 28px;
     text-align: center;
   }
 
@@ -151,7 +191,7 @@
   }
 
   .hero__image-wrapper {
-    max-width: 240px;
+    max-width: 200px;
   }
 
   .hero__description {
@@ -163,15 +203,19 @@
   .hero__buttons {
     justify-content: center;
   }
-
-  .hero__name::after {
-    display: none;
-  }
 }
 
 @media (max-width: 480px) {
   .hero__container {
-    padding: 40px 16px;
+    padding: 28px 16px 64px;
+  }
+
+  .hero__content {
+    gap: 22px;
+  }
+
+  .hero__title {
+    margin-bottom: 14px;
   }
 
   .hero__subtitle {
@@ -179,12 +223,18 @@
   }
 
   .hero__stack {
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     letter-spacing: 0.05em;
+    margin-bottom: 16px;
+  }
+
+  .hero__description {
+    line-height: 1.65;
+    margin-bottom: 24px;
   }
 
   .hero__image-wrapper {
-    max-width: 210px;
+    max-width: 164px;
   }
 
   .hero__avatar::before {
@@ -192,5 +242,10 @@
     left: 8px;
     right: -8px;
     bottom: -8px;
+  }
+
+  .hero__motion-toggle {
+    right: 16px;
+    bottom: 16px;
   }
 }
