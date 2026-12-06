@@ -1,8 +1,9 @@
 import skillsData from '../data/skills.json';
+import { normalizeCollectionItems } from '../utils/media';
 import './Skills.css';
 
 const Skills = () => {
-  const categories = Array.isArray(skillsData) ? skillsData : [];
+  const categories = normalizeCollectionItems(skillsData);
 
   return (
     <section id="skills" className="skills section">

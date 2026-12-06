@@ -11,9 +11,28 @@ node_modules
 dist
 dist-ssr
 *.local
+
+# Environment variables & secrets (keep .env.example only)
 .env
 .env.*
+.env*.local
 !.env.example
+
+# Keys, certificates, and OAuth / service credentials
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.secret
+*.keystore
+secrets.*
+*credentials*.json
+oauth*.json
+
+# Local hosting / platform directories
 .vercel
 .netlify
 

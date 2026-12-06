@@ -134,9 +134,13 @@
   transition: filter var(--transition-normal);
 }
 
-/* Dark mode - invert avatar colors */
+/* Dark mode - invert default vector avatar colors, leave custom uploaded photos unchanged */
 [data-theme="dark"] .hero__avatar-img {
   filter: invert(1);
+}
+
+[data-theme="dark"] .hero__avatar-img[data-custom-avatar="true"] {
+  filter: none;
 }
 
 .hero__motion-toggle {

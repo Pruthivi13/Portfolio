@@ -1,65 +1,67 @@
-[
-    {
-        "title": "Languages",
-        "skills": [
-            "Java (Core Java)",
-            "JavaScript (ES6+)",
-            "TypeScript",
-            "Python",
-            "SQL (ANSI SQL)",
-            "HTML5 & CSS3"
-        ]
-    },
-    {
-        "title": "Backend & APIs",
-        "skills": [
-            "Spring Boot",
-            "Spring MVC & REST",
-            "Spring Data JPA",
-            "Microservices Architecture",
-            "Node.js & Express.js",
-            "FastAPI"
-        ]
-    },
-    {
-        "title": "Frontend & UI",
-        "skills": [
-            "React.js",
-            "Next.js",
-            "Angular",
-            "Tailwind CSS",
-            "Bootstrap",
-            "WCAG Accessibility"
-        ]
-    },
-    {
-        "title": "AI & Systems",
-        "skills": [
-            "Agentic AI",
-            "RAG Concepts",
-            "Generative AI",
-            "Prompt Engineering",
-            "Claude Code"
-        ]
-    },
-    {
-        "title": "Databases & Testing",
-        "skills": [
-            "MySQL",
-            "MongoDB & Mongoose",
-            "Apache Maven",
-            "JUnit & Mockito",
-            "Git & GitHub",
-            "Vite"
-        ]
-    },
-    {
-        "title": "Creative & Media",
-        "skills": [
-            "Adobe Lightroom",
-            "Adobe Premiere Pro",
-            "UI/UX Wireframing",
-            "Responsive Web Design"
-        ]
-    }
-]
+{
+    "items": [
+        {
+            "title": "Languages",
+            "skills": [
+                "Java (Core Java)",
+                "JavaScript (ES6+)",
+                "TypeScript",
+                "Python",
+                "SQL (ANSI SQL)",
+                "HTML5 & CSS3"
+            ]
+        },
+        {
+            "title": "Backend & APIs",
+            "skills": [
+                "Spring Boot",
+                "Spring MVC & REST",
+                "Spring Data JPA",
+                "Microservices Architecture",
+                "Node.js & Express.js",
+                "FastAPI"
+            ]
+        },
+        {
+            "title": "Frontend & UI",
+            "skills": [
+                "React.js",
+                "Next.js",
+                "Angular",
+                "Tailwind CSS",
+                "Bootstrap",
+                "WCAG Accessibility"
+            ]
+        },
+        {
+            "title": "AI & Systems",
+            "skills": [
+                "Agentic AI",
+                "RAG Concepts",
+                "Generative AI",
+                "Prompt Engineering",
+                "Claude Code"
+            ]
+        },
+        {
+            "title": "Databases & Testing",
+            "skills": [
+                "MySQL",
+                "MongoDB & Mongoose",
+                "Apache Maven",
+                "JUnit & Mockito",
+                "Git & GitHub",
+                "Vite"
+            ]
+        },
+        {
+            "title": "Creative & Media",
+            "skills": [
+                "Adobe Lightroom",
+                "Adobe Premiere Pro",
+                "UI/UX Wireframing",
+                "Responsive Web Design"
+            ]
+        }
+    ]
+}

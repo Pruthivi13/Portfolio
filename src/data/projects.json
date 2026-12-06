@@ -1,201 +1,203 @@
-[
-    {
-        "id": 1,
-        "title": "LifeOS",
-        "category": "Full-Stack & AI",
-        "subtitle": "Personal Digital Operating System",
-        "description": "An all-in-one productivity suite unifying task boards, habit tracking, mood analytics, and hydration reminders behind passwordless authentication.",
-        "features": [
-            "Passwordless auth with Email OTP & Google Sign-In",
-            "Dynamic wellness metrics & 7-day habit streaks",
-            "Reactive state tracking with PWA notifications"
-        ],
-        "tech": [
-            "Next.js",
-            "TypeScript",
-            "Tailwind CSS",
-            "Node.js",
-            "Express.js",
-            "MongoDB",
-            "Firebase Auth"
-        ],
-        "image": "LifeOS.png",
-        "link": "https://life-os-b4d6.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 2,
-        "title": "NoteMint",
-        "category": "Full-Stack & AI",
-        "subtitle": "AI-Powered Smart Note-Taking App",
-        "description": "An offline-first MERN productivity tool enabling instant note summarization and semantic extraction with LLM integrations.",
-        "features": [
-            "LLM-powered note summarization & semantic extraction",
-            "Cached client-side state for zero latency offline",
-            "JWT authentication & responsive editorial UI"
-        ],
-        "tech": [
-            "React",
-            "Node.js",
-            "Express.js",
-            "MongoDB",
-            "LLM API",
-            "JWT"
-        ],
-        "image": "Note mint.png",
-        "link": "https://note-mint.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 3,
-        "title": "CivicDesk",
-        "category": "Full-Stack & AI",
-        "subtitle": "MicroServices Grievance Management Platform",
-        "description": "A decoupled microservices grievance platform built with Java Spring Boot, Angular, and MySQL with API Gateway routing and JWT security.",
-        "features": [
-            "Decoupled Spring Boot microservices & API Gateway",
-            "Role-based access control (RBAC) & JWT auth",
-            "Optimized MySQL schemas for concurrent tickets"
-        ],
-        "tech": [
-            "Java",
-            "Spring Boot",
-            "Angular",
-            "MySQL",
-            "API Gateway",
-            "JWT",
-            "RBAC"
-        ],
-        "image": "CivicDesk.png",
-        "link": "https://github.com/Harish-6484/civicdesk_full_stack.git",
-        "linkLabel": "GitHub Repo"
-    },
-    {
-        "id": 4,
-        "title": "AlumniConnect",
-        "category": "Full-Stack & AI",
-        "subtitle": "Institutional Networking Platform",
-        "description": "A full-stack alumni networking engine delivered during the Smart India Hackathon (Nirman 2.0) to connect graduates and students.",
-        "features": [
-            "Automated profile verification & RBAC workflows",
-            "Responsive event bulletin boards & networking",
-            "RESTful Express.js backend with MongoDB"
-        ],
-        "tech": [
-            "React",
-            "Node.js",
-            "Express.js",
-            "MongoDB",
-            "REST API",
-            "JWT"
-        ],
-        "image": "Alumni connect.png",
-        "link": "https://my-alumni-pratikksahoos-projects.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 5,
-        "title": "Campus Connect",
-        "category": "Full-Stack & AI",
-        "subtitle": "Centralized Campus Communication Platform",
-        "description": "A centralized campus information system automating notices, past-year question papers, and global search in an accessible UI.",
-        "features": [
-            "Real-time campus notices & resource sharing",
-            "Global search across PYQs and study material",
-            "Light/Dark theme with accessible navigation"
-        ],
-        "tech": [
-            "React",
-            "Node.js",
-            "REST API",
-            "Tailwind CSS"
-        ],
-        "image": "Campus Connect.png",
-        "link": "https://campus-connect-phi-six.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 6,
-        "title": "Weather App",
-        "category": "Frontend / UI",
-        "subtitle": "Real-Time Weather Forecast Application",
-        "description": "A responsive React weather client fetching live meteorological data and location-based forecasts via REST APIs.",
-        "features": [
-            "Real-time location-based weather lookup",
-            "Dynamic condition updates via Axios & REST APIs",
-            "Clean responsive layout across viewports"
-        ],
-        "tech": [
-            "React",
-            "Axios",
-            "REST API",
-            "React Hooks"
-        ],
-        "image": "Weather.png",
-        "link": "https://weather-app-one-beta-57.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 7,
-        "title": "Task Master",
-        "category": "Frontend / UI",
-        "subtitle": "Task Management Application",
-        "description": "A component-driven task manager built with React hooks and persistent client-side storage for distraction-free planning.",
-        "features": [
-            "Create, complete, and filter daily tasks",
-            "Persistent LocalStorage state synchronization",
-            "Modular, keyboard-friendly component UI"
-        ],
-        "tech": [
-            "React",
-            "React Hooks",
-            "LocalStorage",
-            "CSS3"
-        ],
-        "image": "Task master.png",
-        "link": "https://task-master-eta-mauve.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 8,
-        "title": "Simon Game",
-        "category": "Frontend / UI",
-        "subtitle": "Interactive Memory Game",
-        "description": "A React implementation of the classic Simon memory sequence game using deterministic state transitions and keyboard input.",
-        "features": [
-            "State-driven sequence generation & validation",
-            "Keyboard and pointer input support",
-            "Scoped styling with CSS Modules"
-        ],
-        "tech": [
-            "React",
-            "React Hooks",
-            "State Management",
-            "CSS Modules"
-        ],
-        "image": "Simon.png",
-        "link": "https://simon-game-three-roan.vercel.app/",
-        "linkLabel": "Live Demo"
-    },
-    {
-        "id": 9,
-        "title": "Tribute Page",
-        "category": "Frontend / UI",
-        "subtitle": "Ratan Tata Tribute",
-        "description": "A responsive tribute page built with React, Vite, Bootstrap, and Spline 3D featuring an interactive 3D hero and biography timeline.",
-        "features": [
-            "Interactive mouse-tracking Spline 3D hero",
-            "Editorial biography & achievements layout",
-            "Built with React, Vite, and Bootstrap"
-        ],
-        "tech": [
-            "React",
-            "Vite",
-            "Spline 3D",
-            "Bootstrap"
-        ],
-        "image": "Tribute.png",
-        "link": "https://rata-tata-tribute.vercel.app/",
-        "linkLabel": "Live Demo"
-    }
-]
+{
+    "items": [
+        {
+            "id": 1,
+            "title": "LifeOS",
+            "category": "Full-Stack & AI",
+            "subtitle": "Personal Digital Operating System",
+            "description": "An all-in-one productivity suite unifying task boards, habit tracking, mood analytics, and hydration reminders behind passwordless authentication.",
+            "features": [
+                "Passwordless auth with Email OTP & Google Sign-In",
+                "Dynamic wellness metrics & 7-day habit streaks",
+                "Reactive state tracking with PWA notifications"
+            ],
+            "tech": [
+                "Next.js",
+                "TypeScript",
+                "Tailwind CSS",
+                "Node.js",
+                "Express.js",
+                "MongoDB",
+                "Firebase Auth"
+            ],
+            "image": "LifeOS.png",
+            "link": "https://life-os-b4d6.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 2,
+            "title": "NoteMint",
+            "category": "Full-Stack & AI",
+            "subtitle": "AI-Powered Smart Note-Taking App",
+            "description": "An offline-first MERN productivity tool enabling instant note summarization and semantic extraction with LLM integrations.",
+            "features": [
+                "LLM-powered note summarization & semantic extraction",
+                "Cached client-side state for zero latency offline",
+                "JWT authentication & responsive editorial UI"
+            ],
+            "tech": [
+                "React",
+                "Node.js",
+                "Express.js",
+                "MongoDB",
+                "LLM API",
+                "JWT"
+            ],
+            "image": "Note mint.png",
+            "link": "https://note-mint.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 3,
+            "title": "CivicDesk",
+            "category": "Full-Stack & AI",
+            "subtitle": "MicroServices Grievance Management Platform",
+            "description": "A decoupled microservices grievance platform built with Java Spring Boot, Angular, and MySQL with API Gateway routing and JWT security.",
+            "features": [
+                "Decoupled Spring Boot microservices & API Gateway",
+                "Role-based access control (RBAC) & JWT auth",
+                "Optimized MySQL schemas for concurrent tickets"
+            ],
+            "tech": [
+                "Java",
+                "Spring Boot",
+                "Angular",
+                "MySQL",
+                "API Gateway",
+                "JWT",
+                "RBAC"
+            ],
+            "image": "CivicDesk.png",
+            "link": "https://github.com/Harish-6484/civicdesk_full_stack.git",
+            "linkLabel": "GitHub Repo"
+        },
+        {
+            "id": 4,
+            "title": "AlumniConnect",
+            "category": "Full-Stack & AI",
+            "subtitle": "Institutional Networking Platform",
+            "description": "A full-stack alumni networking engine delivered during the Smart India Hackathon (Nirman 2.0) to connect graduates and students.",
+            "features": [
+                "Automated profile verification & RBAC workflows",
+                "Responsive event bulletin boards & networking",
+                "RESTful Express.js backend with MongoDB"
+            ],
+            "tech": [
+                "React",
+                "Node.js",
+                "Express.js",
+                "MongoDB",
+                "REST API",
+                "JWT"
+            ],
+            "image": "Alumni connect.png",
+            "link": "https://my-alumni-pratikksahoos-projects.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 5,
+            "title": "Campus Connect",
+            "category": "Full-Stack & AI",
+            "subtitle": "Centralized Campus Communication Platform",
+            "description": "A centralized campus information system automating notices, past-year question papers, and global search in an accessible UI.",
+            "features": [
+                "Real-time campus notices & resource sharing",
+                "Global search across PYQs and study material",
+                "Light/Dark theme with accessible navigation"
+            ],
+            "tech": [
+                "React",
+                "Node.js",
+                "REST API",
+                "Tailwind CSS"
+            ],
+            "image": "Campus Connect.png",
+            "link": "https://campus-connect-phi-six.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 6,
+            "title": "Weather App",
+            "category": "Frontend / UI",
+            "subtitle": "Real-Time Weather Forecast Application",
+            "description": "A responsive React weather client fetching live meteorological data and location-based forecasts via REST APIs.",
+            "features": [
+                "Real-time location-based weather lookup",
+                "Dynamic condition updates via Axios & REST APIs",
+                "Clean responsive layout across viewports"
+            ],
+            "tech": [
+                "React",
+                "Axios",
+                "REST API",
+                "React Hooks"
+            ],
+            "image": "Weather.png",
+            "link": "https://weather-app-one-beta-57.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 7,
+            "title": "Task Master",
+            "category": "Frontend / UI",
+            "subtitle": "Task Management Application",
+            "description": "A component-driven task manager built with React hooks and persistent client-side storage for distraction-free planning.",
+            "features": [
+                "Create, complete, and filter daily tasks",
+                "Persistent LocalStorage state synchronization",
+                "Modular, keyboard-friendly component UI"
+            ],
+            "tech": [
+                "React",
+                "React Hooks",
+                "LocalStorage",
+                "CSS3"
+            ],
+            "image": "Task master.png",
+            "link": "https://task-master-eta-mauve.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 8,
+            "title": "Simon Game",
+            "category": "Frontend / UI",
+            "subtitle": "Interactive Memory Game",
+            "description": "A React implementation of the classic Simon memory sequence game using deterministic state transitions and keyboard input.",
+            "features": [
+                "State-driven sequence generation & validation",
+                "Keyboard and pointer input support",
+                "Scoped styling with CSS Modules"
+            ],
+            "tech": [
+                "React",
+                "React Hooks",
+                "State Management",
+                "CSS Modules"
+            ],
+            "image": "Simon.png",
+            "link": "https://simon-game-three-roan.vercel.app/",
+            "linkLabel": "Live Demo"
+        },
+        {
+            "id": 9,
+            "title": "Tribute Page",
+            "category": "Frontend / UI",
+            "subtitle": "Ratan Tata Tribute",
+            "description": "A responsive tribute page built with React, Vite, Bootstrap, and Spline 3D featuring an interactive 3D hero and biography timeline.",
+            "features": [
+                "Interactive mouse-tracking Spline 3D hero",
+                "Editorial biography & achievements layout",
+                "Built with React, Vite, and Bootstrap"
+            ],
+            "tech": [
+                "React",
+                "Vite",
+                "Spline 3D",
+                "Bootstrap"
+            ],
+            "image": "Tribute.png",
+            "link": "https://rata-tata-tribute.vercel.app/",
+            "linkLabel": "Live Demo"
+        }
+    ]
+}

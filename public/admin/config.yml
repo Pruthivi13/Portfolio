@@ -1,0 +1,205 @@
+backend:
+  name: github
+  repo: Pruthivi13/Portfolio
+  branch: main
+  base_url: https://portfolio-ivory-sigma-60.vercel.app
+  auth_endpoint: api/auth
+  open_authoring: false
+
+publish_mode: editorial_workflow
+
+media_folder: "public/uploads"
+public_folder: "/uploads"
+
+site_url: https://portfolio-ivory-sigma-60.vercel.app
+display_url: https://portfolio-ivory-sigma-60.vercel.app
+logo_url: /icons/icon.svg
+
+collections:
+  - name: "portfolio"
+    label: "Portfolio Content"
+    delete: false
+    files:
+      - name: "hero"
+        label: "Hero, Profile & Résumé"
+        file: "src/data/hero.json"
+        format: "json"
+        fields:
+          - label: "Greeting Title"
+            name: "title"
+            widget: "string"
+            default: "Hello."
+          - label: "Display Name"
+            name: "name"
+            widget: "string"
+          - label: "Professional Title & Role"
+            name: "subtitle"
+            widget: "string"
+          - label: "Tech Stack Summary"
+            name: "stack"
+            widget: "string"
+            required: false
+          - label: "Introduction"
+            name: "description"
+            widget: "text"
+          - label: "Profile Illustration"
+            name: "avatarImage"
+            widget: "image"
+            media_folder: "/src/assets/profile"
+            public_folder: ""
+            required: false
+            hint: "Default: avatar.svg. Upload PNG, JPG, or WebP (max 5 MB)."
+          - label: "Résumé PDF Upload"
+            name: "resumePdf"
+            widget: "file"
+            media_folder: "/public/uploads/resume"
+            public_folder: "/uploads/resume"
+            required: false
+            hint: "Upload a PDF file (max 5 MB). Takes priority over External Résumé URL when set."
+          - label: "External Résumé URL"
+            name: "resumeLink"
+            widget: "string"
+            required: false
+            hint: "Fallback URL (e.g. Google Drive) used when no Résumé PDF is uploaded above."
+          - label: "Hero Buttons"
+            name: "buttons"
+            widget: "list"
+            summary: "{{fields.text}} ({{fields.href}})"
+            fields:
+              - { label: "Button Text", name: "text", widget: "string" }
+              - { label: "Target URL or Anchor", name: "href", widget: "string" }
+              - { label: "Primary Filled Style", name: "isPrimary", widget: "boolean", default: false }
+              - { label: "Open in New Tab", name: "isExternal", widget: "boolean", default: false, required: false }
+
+      - name: "projects"
+        label: "Projects"
+        file: "src/data/projects.json"
+        format: "json"
+        fields:
+          - label: "Projects List"
+            name: "items"
+            widget: "list"
+            summary: "#{{fields.id}} — {{fields.title}} ({{fields.category}})"
+            fields:
+              - label: "Project ID"
+                name: "id"
+                widget: "number"
+                value_type: "int"
+                min: 1
+                required: false
+                hint: "Keep existing IDs stable. Leave empty for new projects to auto-assign the next unique ID."
+              - { label: "Project Title", name: "title", widget: "string" }
+              - label: "Category"
+                name: "category"
+                widget: "string"
+                hint: "Recommended: Full-Stack & AI or Frontend / UI"
+              - { label: "Subtitle", name: "subtitle", widget: "string", required: false }
+              - { label: "Description", name: "description", widget: "text" }
+              - label: "Key Highlights"
+                name: "features"
+                widget: "list"
+                field: { label: "Highlight", name: "feature", widget: "string" }
+              - label: "Technology Stack"
+                name: "tech"
+                widget: "list"
+                field: { label: "Technology", name: "technology", widget: "string" }
+              - label: "Screenshot"
+                name: "image"
+                widget: "image"
+                media_folder: "/src/assets/projects"
+                public_folder: ""
+                required: false
+                hint: "PNG, JPG, or WebP (max 5 MB)."
+              - { label: "Primary URL", name: "link", widget: "string" }
+              - { label: "Primary Button Label", name: "linkLabel", widget: "string", default: "Live Demo" }
+              - { label: "GitHub URL (Optional)", name: "github", widget: "string", required: false }
+
+      - name: "skills"
+        label: "Technical Skills"
+        file: "src/data/skills.json"
+        format: "json"
+        fields:
+          - label: "Skill Categories"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "Category Title", name: "title", widget: "string" }
+              - label: "Skills"
+                name: "skills"
+                widget: "list"
+                field: { label: "Skill", name: "skill", widget: "string" }
+
+      - name: "experience"
+        label: "Experience, Education & Certifications"
+        file: "src/data/experience.json"
+        format: "json"
+        fields:
+          - label: "Work Experience"
+            name: "experience"
+            widget: "list"
+            summary: "{{fields.title}} — {{fields.organization}} ({{fields.period}})"
+            fields:
+              - { label: "Entry Type", name: "type", widget: "hidden", default: "work" }
+              - { label: "Role Title", name: "title", widget: "string" }
+              - { label: "Organization", name: "organization", widget: "string" }
+              - { label: "Location", name: "location", widget: "string", required: false }
+              - { label: "Period", name: "period", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - label: "Skills Used"
+                name: "skills"
+                widget: "list"
+                required: false
+                field: { label: "Skill", name: "skill", widget: "string" }
+          - label: "Education"
+            name: "education"
+            widget: "list"
+            summary: "{{fields.degree}} — {{fields.institution}}"
+            fields:
+              - { label: "Degree / Program", name: "degree", widget: "string" }
+              - { label: "Institution", name: "institution", widget: "string" }
+              - { label: "Period", name: "period", widget: "string" }
+              - { label: "Grade / CGPA", name: "grade", widget: "string", required: false }
+          - label: "Certifications & Workshops"
+            name: "certifications"
+            widget: "list"
+            summary: "{{fields.title}} ({{fields.issuer}})"
+            fields:
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Issuer", name: "issuer", widget: "string" }
+              - { label: "Date / Validity", name: "date", widget: "string", required: false }
+              - { label: "Credential ID", name: "credentialId", widget: "string", required: false }
+              - { label: "Verification URL", name: "url", widget: "string", required: false }
+
+      - name: "contact"
+        label: "Contact & Social Links"
+        file: "src/data/footer.json"
+        format: "json"
+        fields:
+          - { label: "Copyright Name", name: "copyright", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Email Address", name: "email", widget: "string" }
+          - { label: "Phone Number", name: "phone", widget: "string" }
+          - label: "Social Links"
+            name: "social"
+            widget: "list"
+            summary: "{{fields.name}} — {{fields.url}}"
+            fields:
+              - { label: "Platform Name", name: "name", widget: "string" }
+              - { label: "Profile URL", name: "url", widget: "string" }
+
+      - name: "quicklinks"
+        label: "Quick Links"
+        file: "src/data/quicklinks.json"
+        format: "json"
+        fields:
+          - label: "Quick Links"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.name}} — {{fields.url}}"
+            fields:
+              - label: "Name"
+                name: "name"
+                widget: "string"
+                hint: "Built-in icon mapping: GitHub, LinkedIn, Resume, Email, YouTube."
+              - { label: "URL", name: "url", widget: "string" }

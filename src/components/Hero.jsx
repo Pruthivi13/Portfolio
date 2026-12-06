@@ -3,12 +3,25 @@ import AvatarSvg from '../assets/profile/avatar.svg';
 import Avatar420 from '../assets/profile/avatar-420.webp';
 import Avatar760 from '../assets/profile/avatar-760.webp';
 import heroData from '../data/hero.json';
+import { resolveManagedImageRef, resolveResumeHref, sanitizeSafeHref } from '../utils/media';
 import './Hero.css';
 
+const profileImages = import.meta.glob('../assets/profile/*.{svg,png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', {
+  eager: true,
+});
 const AnimatedBackground = lazy(() => import('./AnimatedBackground'));
 
 const Hero = () => {
   const buttons = Array.isArray(heroData?.buttons) ? heroData.buttons : [];
+  const activeResumeHref = resolveResumeHref(heroData);
+  const avatarRef = resolveManagedImageRef(heroData?.avatarImage, { allowDefaultSvg: true });
+  const isDefaultAvatar = !avatarRef || avatarRef.isDefaultAvatar;
+  const customAvatarSrc =
+    avatarRef?.kind === 'public'
+      ? avatarRef.src
+      : avatarRef?.kind === 'bundled' && !avatarRef.isDefaultAvatar
+        ? profileImages[`../assets/profile/${avatarRef.fileName}`]?.default || null
+        : null;
 
   return (
     <section id="home" className="hero">
@@ -34,46 +47,72 @@ const Hero = () => {
               {heroData.description}
             </p>
             <div className="hero__buttons">
-              {buttons.map((button, index) => (
-                <a
-                  key={button.href || button.text || index}
-                  href={button.href}
-                  className={`btn ${button.isPrimary ? 'btn-filled' : ''}`}
-                  target={button.isExternal ? '_blank' : undefined}
-                  rel={button.isExternal ? 'noopener noreferrer' : undefined}
-                  download={button.download ? 'Pruthiviraj_Sahu_Resume.pdf' : undefined}
-                >
-                  {button.text}
-                  {button.isExternal && (
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                      <polyline points="15 3 21 3 21 9"/>
-                      <line x1="10" y1="14" x2="21" y2="3"/>
-                    </svg>
-                  )}
-                </a>
-              ))}
+              {buttons.map((button, index) => {
+                const isResumeButton =
+                  /resume/i.test(String(button.text || '')) ||
+                  (heroData?.resumeLink && button.href === heroData.resumeLink);
+                const resolvedHref = isResumeButton
+                  ? activeResumeHref || sanitizeSafeHref(button.href) || '#'
+                  : sanitizeSafeHref(button.href) || '#';
+                const opensExternally =
+                  Boolean(button.isExternal) ||
+                  /^https?:\/\//i.test(resolvedHref) ||
+                  /\.pdf(?:\?.*)?$/i.test(resolvedHref);
+
+                return (
+                  <a
+                    key={button.href || button.text || index}
+                    href={resolvedHref}
+                    className={`btn ${button.isPrimary ? 'btn-filled' : ''}`}
+                    target={opensExternally ? '_blank' : undefined}
+                    rel={opensExternally ? 'noopener noreferrer' : undefined}
+                    download={button.download ? 'Pruthiviraj_Sahu_Resume.pdf' : undefined}
+                  >
+                    {button.text}
+                    {opensExternally && (
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                      </svg>
+                    )}
+                  </a>
+                );
+              })}
             </div>
           </div>
           <div className="hero__image">
             <div className="hero__image-wrapper">
               <div className="hero__avatar">
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet={`${Avatar420} 420w, ${Avatar760} 760w`}
-                    sizes="(max-width: 480px) 168px, (max-width: 900px) 200px, 380px"
-                  />
+                {!isDefaultAvatar && customAvatarSrc ? (
                   <img
-                    src={AvatarSvg}
+                    src={customAvatarSrc}
                     alt="Pruthiviraj Sahu profile portrait"
                     width="380"
                     height="380"
                     decoding="async"
                     fetchPriority="high"
+                    data-custom-avatar="true"
                     className="hero__avatar-img"
                   />
-                </picture>
+                ) : (
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet={`${Avatar420} 420w, ${Avatar760} 760w`}
+                      sizes="(max-width: 480px) 168px, (max-width: 900px) 200px, 380px"
+                    />
+                    <img
+                      src={AvatarSvg}
+                      alt="Pruthiviraj Sahu profile portrait"
+                      width="380"
+                      height="380"
+                      decoding="async"
+                      fetchPriority="high"
+                      className="hero__avatar-img"
+                    />
+                  </picture>
+                )}
               </div>
             </div>
           </div>

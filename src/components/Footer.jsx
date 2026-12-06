@@ -1,4 +1,5 @@
 import footerData from '../data/footer.json';
+import { sanitizeSafeHref } from '../utils/media';
 import './Footer.css';
 
 const Footer = () => {
@@ -95,17 +96,21 @@ const Footer = () => {
             © {currentYear} {String(copyright).toUpperCase()} • {tagline}
           </p>
           <div className="footer__social-links">
-            {socialLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="footer__social-item"
-              >
-                {String(link.name).toUpperCase()}
-              </a>
-            ))}
+            {socialLinks.map((link) => {
+              const safeUrl = sanitizeSafeHref(link.url);
+              if (!safeUrl) return null;
+              return (
+                <a
+                  key={link.name}
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer__social-item"
+                >
+                  {String(link.name).toUpperCase()}
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>

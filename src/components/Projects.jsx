@@ -1,27 +1,37 @@
 import { useState } from 'react';
 import projectsData from '../data/projects.json';
 import {
+  normalizeCollectionItems,
+  resolveManagedImageRef,
+  sanitizeSafeHref,
+} from '../utils/media';
+import {
   DEFAULT_PROJECT_CATEGORY,
   filterProjects,
   getProjectCategories,
 } from '../utils/projects';
 import './Projects.css';
 
-// Import all project images and responsive WebP variants
-const projectImages = import.meta.glob('../assets/projects/*.png', { eager: true });
+// Import all project images (bundled PNG/JPG/WebP + responsive WebP variants)
+const projectImages = import.meta.glob('../assets/projects/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', {
+  eager: true,
+});
 const projectOptimized = import.meta.glob('../assets/projects/optimized/*.webp', { eager: true });
 
-// Helper function to get image URL
-const getImageUrl = (imageName) => {
-  if (!imageName) return null;
-  const imagePath = `../assets/projects/${imageName}`;
+// Helper function to resolve either bundled assets or `/uploads/...` CMS paths safely
+const getImageUrl = (imageValue) => {
+  const ref = resolveManagedImageRef(imageValue, { allowDefaultSvg: false });
+  if (!ref) return null;
+  if (ref.kind === 'public') return ref.src;
+  const imagePath = `../assets/projects/${ref.fileName}`;
   return projectImages[imagePath]?.default || null;
 };
 
-// Helper function to get responsive WebP srcSet URLs
-const getWebpSources = (imageName) => {
-  if (!imageName) return null;
-  const baseName = imageName.replace(/\.png$/i, '');
+// Helper function to get responsive WebP srcSet URLs when optimized variants exist
+const getWebpSources = (imageValue) => {
+  const ref = resolveManagedImageRef(imageValue, { allowDefaultSvg: false });
+  if (!ref || ref.kind !== 'bundled') return null;
+  const baseName = ref.fileName.replace(/\.(?:png|jpe?g|webp)$/i, '');
   const w640 = projectOptimized[`../assets/projects/optimized/${baseName}-640.webp`]?.default || null;
   const w960 = projectOptimized[`../assets/projects/optimized/${baseName}-960.webp`]?.default || null;
   if (!w640 || !w960) return null;
@@ -29,7 +39,7 @@ const getWebpSources = (imageName) => {
 };
 
 const Projects = () => {
-  const projects = Array.isArray(projectsData) ? projectsData : [];
+  const projects = normalizeCollectionItems(projectsData);
   const categories = getProjectCategories(projects);
   const [activeCategory, setActiveCategory] = useState(DEFAULT_PROJECT_CATEGORY);
   const visibleProjects = filterProjects(projects, activeCategory);
@@ -74,7 +84,8 @@ const Projects = () => {
             const highlights = Array.isArray(project.features)
               ? project.features.slice(0, 3)
               : [];
-            const projectHref = project.link || '#projects';
+            const projectHref = sanitizeSafeHref(project.link) || '#projects';
+            const githubHref = sanitizeSafeHref(project.github);
             const isExternal = /^https?:\/\//i.test(projectHref);
             const ctaLabel = project.linkLabel || 'View project';
 
@@ -165,9 +176,9 @@ const Projects = () => {
                         <polyline points="7,7 17,7 17,17"/>
                       </svg>
                     </a>
-                    {project.github && project.github !== project.link && (
+                    {githubHref && githubHref !== projectHref && (
                       <a
-                        href={project.github}
+                        href={githubHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="project-card__link btn"

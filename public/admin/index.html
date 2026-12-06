@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <title>Content Manager | Pruthiviraj Sahu Portfolio</title>
+    <link rel="stylesheet" href="/admin/mobile.css" />
+  </head>
+  <body>
+    <noscript>JavaScript is required to run the Content Manager.</noscript>
+    <div id="cms-auth-banner" class="cms-auth-banner" role="alert" aria-live="assertive" hidden>
+      <span id="cms-auth-banner-text"></span>
+      <div class="cms-auth-banner__actions">
+        <button type="button" id="cms-reauth-btn" class="cms-auth-banner__btn">
+          Re-authenticate with GitHub
+        </button>
+        <button type="button" id="cms-dismiss-btn" class="cms-auth-banner__btn cms-auth-banner__btn--secondary">
+          Dismiss
+        </button>
+      </div>
+    </div>
+    <script>
+      window.CMS_MANUAL_INIT = true;
+    </script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/decap-cms@3.19.0/dist/decap-cms.js"
+      integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+      crossorigin="anonymous"
+    ></script>
+    <script>
+      (function () {
+        var MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+        var BLOCKED_EXTENSIONS = /\.(svg|html?|xhtml|js|mjs|cjs|jsx|ts|tsx|php|py|rb|sh|bash|zsh|ps1|bat|cmd|exe|dll|so|msi)$/i;
+        var ALLOWED_MEDIA_EXTENSIONS = /\.(png|jpe?g|webp|pdf)$/i;
+
+        function isUnsafePath(value, allowExistingAvatarSvg) {
+          if (!value || typeof value !== 'string') return false;
+          var trimmed = value.trim();
+          if (!trimmed) return false;
+          if (/^(javascript|data|vbscript):/i.test(trimmed)) return true;
+          if (trimmed.indexOf('..') !== -1 || trimmed.indexOf('\\') !== -1) return true;
+          if (allowExistingAvatarSvg && /^\/?avatar\.svg$/i.test(trimmed)) return false;
+          return BLOCKED_EXTENSIONS.test(trimmed);
+        }
+
+        // Validate user-selected uploads early on mobile and desktop before Decap stages them
+        document.addEventListener(
+          'change',
+          function (event) {
+            var input = event.target;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+            var files = input.files;
+            if (!files || !files.length) return;
+            for (var i = 0; i < files.length; i++) {
+              var file = files[i];
+              if (file.size > MAX_UPLOAD_BYTES) {
+                window.alert('Upload rejected: "' + file.name + '" exceeds the 5 MB limit.');
+                input.value = '';
+                event.stopImmediatePropagation();
+                return;
+              }
+              if (!ALLOWED_MEDIA_EXTENSIONS.test(file.name)) {
+                window.alert(
+                  'Upload rejected: "' +
+                    file.name +
+                    '". Only PNG, JPG, JPEG, WebP images and PDF files are allowed.'
+                );
+                input.value = '';
+                event.stopImmediatePropagation();
+                return;
+              }
+            }
+          },
+          true
+        );
+
+        var hostname = window.location.hostname;
+        var params = new URLSearchParams(window.location.search);
+        var isLocalHost = hostname === 'localhost' || hostname === '127.0.0.1';
+        var forceProd = params.get('prod') === '1';
+
+        // Handle 8-hour GitHub App token expiration without discarding unsaved form edits
+        var expiredToken = null;
+        var refreshedToken = null;
+        var bannerEl = document.getElementById('cms-auth-banner');
+        var bannerTextEl = document.getElementById('cms-auth-banner-text');
+        var reauthBtn = document.getElementById('cms-reauth-btn');
+        var dismissBtn = document.getElementById('cms-dismiss-btn');
+
+        function showRecoveryBanner(text, showReauth) {
+          if (!bannerEl || !bannerTextEl) return;
+          bannerTextEl.textContent = text;
+          if (reauthBtn) reauthBtn.hidden = !showReauth;
+          bannerEl.hidden = false;
+        }
+
+        if (dismissBtn && bannerEl) {
+          dismissBtn.addEventListener('click', function () {
+            bannerEl.hidden = true;
+          });
+        }
+
+        function extractAuthToken(headers) {
+          if (!headers) return null;
+          var rawAuth = null;
+          if (typeof headers.get === 'function') {
+            rawAuth = headers.get('Authorization') || headers.get('authorization');
+          } else {
+            rawAuth = headers.Authorization || headers.authorization;
+          }
+          if (!rawAuth || typeof rawAuth !== 'string') return null;
+          var parts = rawAuth.trim().split(/\s+/);
+          return parts.length === 2 ? parts[1] : null;
+        }
+
+        function withUpdatedAuthHeader(initHeaders, tokenValue) {
+          var nextHeaders = new Headers(initHeaders || {});
+          nextHeaders.set('Authorization', 'Bearer ' + tokenValue);
+          return nextHeaders;
+        }
+
+        if (typeof window.fetch === 'function') {
+          var nativeFetch = window.fetch.bind(window);
+          window.fetch = function (resource, init) {
+            var urlStr =
+              typeof resource === 'string'
+                ? resource
+                : resource && typeof resource.url === 'string'
+                  ? resource.url
+                  : '';
+
+            if (!urlStr.startsWith('https://api.github.com/')) {
+              return nativeFetch(resource, init);
+            }
+
+            var outgoingToken =
+              extractAuthToken(init && init.headers) ||
+              (resource && resource.headers ? extractAuthToken(resource.headers) : null);
+
+            var nextResource = resource;
+            var nextInit = init;
+
+            if (refreshedToken && (!outgoingToken || outgoingToken === expiredToken)) {
+              if (resource instanceof Request) {
+                nextResource = new Request(resource, {
+                  headers: withUpdatedAuthHeader(resource.headers, refreshedToken)
+                });
+              } else {
+                nextInit = Object.assign({}, init || {}, {
+                  headers: withUpdatedAuthHeader(init && init.headers, refreshedToken)
+                });
+              }
+            }
+
+            return nativeFetch(nextResource, nextInit).then(function (response) {
+              if (response && response.status === 401) {
+                if (outgoingToken) {
+                  expiredToken = outgoingToken;
+                }
+                if (refreshedToken && outgoingToken === refreshedToken) {
+                  refreshedToken = null;
+                }
+                showRecoveryBanner(
+                  'GitHub session expired (8-hour token limit). Your unsaved changes remain in the editor and local draft backup. Re-authenticate without losing your work.',
+                  true
+                );
+              }
+              return response;
+            });
+          };
+        }
+
+        if (reauthBtn) {
+          reauthBtn.addEventListener('click', function () {
+            var expectedOrigin = window.location.origin;
+            var authUrl =
+              expectedOrigin +
+              '/api/auth?provider=github&origin=' +
+              encodeURIComponent(expectedOrigin);
+            var popup = window.open(authUrl, 'decap-reauth', 'width=600,height=720');
+            if (!popup) {
+              showRecoveryBanner(
+                'Popup blocked by browser. Your draft backup stays saved locally—allow popups or sign in again.',
+                true
+              );
+              return;
+            }
+
+            function onAuthMessage(event) {
+              if (event.source !== popup || event.origin !== expectedOrigin) return;
+              if (event.data === 'authorizing:github') {
+                popup.postMessage('authorizing:github', expectedOrigin);
+                return;
+              }
+              if (typeof event.data !== 'string') return;
+              if (event.data.indexOf('authorization:github:success:') === 0) {
+                window.removeEventListener('message', onAuthMessage, false);
+                try {
+                  var parsed = JSON.parse(
+                    event.data.slice('authorization:github:success:'.length)
+                  );
+                  if (parsed && parsed.token) {
+                    refreshedToken = parsed.token;
+                    var rawUser = window.localStorage.getItem('decap-cms-user');
+                    if (rawUser) {
+                      var userObj = JSON.parse(rawUser);
+                      userObj.token = parsed.token;
+                      if ('access_token' in userObj) userObj.access_token = parsed.token;
+                      window.localStorage.setItem('decap-cms-user', JSON.stringify(userObj));
+                    }
+                    showRecoveryBanner(
+                      'GitHub session refreshed. Tap Save or Publish again to commit your draft.',
+                      false
+                    );
+                    window.setTimeout(function () {
+                      if (bannerEl && reauthBtn && reauthBtn.hidden) {
+                        bannerEl.hidden = true;
+                      }
+                    }, 6000);
+                  }
+                } catch {
+                  showRecoveryBanner('Could not parse refreshed session. Please try again.', true);
+                }
+              } else if (event.data.indexOf('authorization:github:error:') === 0) {
+                window.removeEventListener('message', onAuthMessage, false);
+                showRecoveryBanner('GitHub re-authentication failed or was canceled.', true);
+              }
+            }
+
+            window.addEventListener('message', onAuthMessage, false);
+          });
+        }
+
+        if (!window.CMS) return;
+
+        window.CMS.init(
+          isLocalHost && !forceProd
+            ? {
+                config: {
+                  local_backend: {
+                    url: 'http://' + hostname + ':8081/api/v1'
+                  }
+                }
+              }
+            : {}
+        );
+
+        // Enforce unique positive project IDs, clean tech tags, and safe paths on save
+        window.CMS.registerEventListener({
+          name: 'preSave',
+          handler: function (args) {
+            var entry = args && args.entry;
+            if (!entry) return;
+            var slug = typeof entry.get === 'function' ? entry.get('slug') : '';
+            var data = typeof entry.get === 'function' ? entry.get('data') : null;
+            if (!data) return;
+
+            if (slug === 'hero') {
+              var avatar = data.get('avatarImage');
+              var resumePdf = data.get('resumePdf');
+              if (isUnsafePath(avatar, true)) {
+                throw new Error('Unsafe profile illustration path or blocked file extension.');
+              }
+              if (resumePdf && (!/\.pdf(\?.*)?$/i.test(String(resumePdf)) || isUnsafePath(resumePdf, false))) {
+                throw new Error('Résumé upload must be a valid .pdf file path.');
+              }
+              return;
+            }
+
+            if (slug === 'projects') {
+              var items = data.get('items');
+              if (!items || typeof items.toJS !== 'function') return;
+              var rawList = items.toJS();
+              var maxId = 0;
+              rawList.forEach(function (item) {
+                var parsed = Number(item && item.id);
+                if (Number.isInteger(parsed) && parsed > maxId) {
+                  maxId = parsed;
+                }
+              });
+              var seenIds = new Set();
+              var normalized = rawList.map(function (item) {
+                var next = Object.assign({}, item);
+                var parsedId = Number(next.id);
+                if (!Number.isInteger(parsedId) || parsedId < 1 || seenIds.has(parsedId)) {
+                  maxId += 1;
+                  next.id = maxId;
+                } else {
+                  next.id = parsedId;
+                }
+                seenIds.add(next.id);
+
+                if (isUnsafePath(next.image, false)) {
+                  throw new Error('Project "' + (next.title || next.id) + '" uses an unsafe or blocked image path.');
+                }
+
+                if (Array.isArray(next.tech)) {
+                  var dedupedTech = [];
+                  var techSeen = new Set();
+                  next.tech.forEach(function (t) {
+                    var clean = typeof t === 'string' ? t.trim() : '';
+                    if (clean && !techSeen.has(clean)) {
+                      techSeen.add(clean);
+                      dedupedTech.push(clean);
+                    }
+                  });
+                  next.tech = dedupedTech;
+                }
+                return next;
+              });
+              return data.set('items', window.Immutable ? window.Immutable.fromJS(normalized) : normalized);
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

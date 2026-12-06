@@ -41,8 +41,9 @@ test('getProjectCategories returns All followed by unique categories', () => {
 test('filterProjects filters accurately by category and handles All/empty inputs', () => {
   const { filterProjects } = projectsUtils;
 
-  assert.equal(filterProjects(projectsData, 'All').length, projectsData.length);
-  assert.equal(filterProjects(projectsData, '').length, projectsData.length);
+  const items = Array.isArray(projectsData) ? projectsData : projectsData.items;
+  assert.equal(filterProjects(projectsData, 'All').length, items.length);
+  assert.equal(filterProjects(projectsData, '').length, items.length);
 
   const fullStack = filterProjects(projectsData, 'Full-Stack & AI');
   assert.ok(fullStack.length > 0);

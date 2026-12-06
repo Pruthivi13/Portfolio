@@ -69,9 +69,10 @@ test('App renders full portfolio HTML safely without DOM/WebGL/localStorage', ()
 
   // Project screenshots use lazy loading, async decoding, and explicit dimensions
   const screenshotMatches = html.match(/class="project-card__screenshot"/g) || [];
-  const projects = JSON.parse(
+  const rawProjects = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'src/data/projects.json'), 'utf8')
   );
+  const projects = Array.isArray(rawProjects) ? rawProjects : rawProjects.items;
   assert.equal(screenshotMatches.length, projects.length);
   const lazyMatches = html.match(/loading="lazy" decoding="async" class="project-card__screenshot"/g) || [];
   assert.equal(lazyMatches.length, projects.length);

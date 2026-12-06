@@ -103,16 +103,16 @@ test('sw.js install caches shell assets and calls skipWaiting inside waitUntil',
   await waitPromise;
 
   assert.equal(harness.wasSkipWaitingCalled(), true);
-  assert.ok(harness.cacheStore.has('portfolio-v2'));
-  assert.ok(harness.cacheStore.get('portfolio-v2').has('/'));
-  assert.ok(harness.cacheStore.get('portfolio-v2').has('/index.html'));
+  assert.ok(harness.cacheStore.has('portfolio-v3'));
+  assert.ok(harness.cacheStore.get('portfolio-v3').has('/'));
+  assert.ok(harness.cacheStore.get('portfolio-v3').has('/index.html'));
 });
 
 test('sw.js activate removes stale caches and calls clients.claim inside waitUntil', async () => {
   const harness = createSwHarness({
     initialCaches: {
-      'portfolio-v1': { '/': new Response('old') },
-      'portfolio-v2': { '/': new Response('new') },
+      'portfolio-v2': { '/': new Response('old') },
+      'portfolio-v3': { '/': new Response('new') },
     },
   });
 
@@ -125,8 +125,8 @@ test('sw.js activate removes stale caches and calls clients.claim inside waitUnt
   await waitPromise;
 
   assert.equal(harness.wasClientsClaimCalled(), true);
-  assert.equal(harness.cacheStore.has('portfolio-v1'), false);
-  assert.equal(harness.cacheStore.has('portfolio-v2'), true);
+  assert.equal(harness.cacheStore.has('portfolio-v2'), false);
+  assert.equal(harness.cacheStore.has('portfolio-v3'), true);
 });
 
 test('sw.js fetch ignores non-GET, cross-origin, and non-http(s) requests', () => {
@@ -136,6 +136,11 @@ test('sw.js fetch ignores non-GET, cross-origin, and non-http(s) requests', () =
     { method: 'POST', url: 'https://example.com/api' },
     { method: 'GET', url: 'chrome-extension://abcdef/script.js' },
     { method: 'GET', url: 'https://fonts.googleapis.com/css2?family=Inter' },
+    { method: 'GET', url: 'https://example.com/api/auth?provider=github', mode: 'navigate' },
+    { method: 'GET', url: 'https://example.com/api/callback?code=abc&state=xyz', mode: 'navigate' },
+    { method: 'GET', url: 'https://example.com/admin', mode: 'navigate' },
+    { method: 'GET', url: 'https://example.com/admin/', mode: 'navigate' },
+    { method: 'GET', url: 'https://example.com/admin/config.yml', mode: 'cors' },
   ];
 
   for (const request of ignoredRequests) {
@@ -178,7 +183,7 @@ test('sw.js caches same-origin 200 GET responses and handles cache.put errors gr
 test('sw.js offline fallback serves cached asset, /index.html for navigations, or 503 Response (never undefined)', async () => {
   const harness = createSwHarness({
     initialCaches: {
-      'portfolio-v2': {
+      'portfolio-v3': {
         '/index.html': new Response('<html>shell</html>', { status: 200 }),
       },
     },

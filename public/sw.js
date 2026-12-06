@@ -1,4 +1,4 @@
-const CACHE_NAME = 'portfolio-v2';
+const CACHE_NAME = 'portfolio-v3';
 const urlsToCache = [
   '/',
   '/index.html'
@@ -44,6 +44,15 @@ self.addEventListener('fetch', (event) => {
   if (
     (requestUrl.protocol !== 'http:' && requestUrl.protocol !== 'https:') ||
     requestUrl.origin !== self.location.origin
+  ) {
+    return;
+  }
+
+  // Never intercept CMS routes, CMS configuration/assets, or OAuth endpoints
+  if (
+    requestUrl.pathname.startsWith('/api/') ||
+    requestUrl.pathname === '/admin' ||
+    requestUrl.pathname.startsWith('/admin/')
   ) {
     return;
   }

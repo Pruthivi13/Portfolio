@@ -1,4 +1,10 @@
+import heroData from '../data/hero.json';
 import quicklinksData from '../data/quicklinks.json';
+import {
+  normalizeCollectionItems,
+  resolveResumeHref,
+  sanitizeSafeHref,
+} from '../utils/media';
 import './QuickLinks.css';
 
 // Icon mapping for quick links
@@ -41,7 +47,11 @@ const QUICK_LINK_ICONS = {
 const getIcon = (name) => QUICK_LINK_ICONS[name] || null;
 
 const QuickLinks = () => {
-  const links = Array.isArray(quicklinksData) ? quicklinksData : [];
+  const links = normalizeCollectionItems(quicklinksData);
+  const uploadedResumePdf =
+    typeof heroData?.resumePdf === 'string' && heroData.resumePdf.trim()
+      ? resolveResumeHref(heroData)
+      : null;
 
   return (
     <section className="quick-links">
@@ -49,11 +59,13 @@ const QuickLinks = () => {
         <h2 className="quick-links__title">Quick links</h2>
         <div className="quick-links__grid">
           {links.map((link) => {
-            const isExternal = /^https?:\/\//i.test(link.url || '');
+            const rawUrl = link.name === 'Resume' && uploadedResumePdf ? uploadedResumePdf : link.url;
+            const safeUrl = sanitizeSafeHref(rawUrl) || '#';
+            const isExternal = /^https?:\/\//i.test(safeUrl) || /\.pdf(?:\?.*)?$/i.test(safeUrl);
             return (
               <a
                 key={link.name}
-                href={link.url}
+                href={safeUrl}
                 className="quick-links__item"
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer' : undefined}
