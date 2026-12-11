@@ -99,7 +99,8 @@ test('navigation, quicklinks, skills, experience, certifications, hero, and foot
 
   const footer = readJson('src/data/footer.json');
   assert.equal(footer.email, 'mail.to.pruthivi@gmail.com');
-  assert.equal(footer.phone, '+91 9337005825');
+  assert.equal(footer.phone || '', '');
+  assert.ok(typeof footer.phonePolicy === 'string' && footer.phonePolicy.length > 0);
   assert.ok(Array.isArray(footer.social) && footer.social.length > 0);
 });
 

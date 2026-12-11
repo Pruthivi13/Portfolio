@@ -68,13 +68,13 @@ test('App renders full portfolio HTML safely without DOM/WebGL/localStorage', ()
   assert.ok(html.includes('https://oaipartnernetwork.credential.net/3308144d-731a-41fe-92b1-98bd0131f844'));
 
   // Project screenshots use lazy loading, async decoding, and explicit dimensions
-  const screenshotMatches = html.match(/class="project-card__screenshot"/g) || [];
+  const screenshotMatches = html.match(/class="[^"]*project-card__screenshot/g) || [];
   const rawProjects = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'src/data/projects.json'), 'utf8')
   );
   const projects = Array.isArray(rawProjects) ? rawProjects : rawProjects.items;
   assert.equal(screenshotMatches.length, projects.length);
-  const lazyMatches = html.match(/loading="lazy" decoding="async" class="project-card__screenshot"/g) || [];
+  const lazyMatches = html.match(/loading="lazy" decoding="async" class="[^"]*project-card__screenshot/g) || [];
   assert.equal(lazyMatches.length, projects.length);
 
   // No duplicate Tailwind CSS badge in Campus Connect card
@@ -84,7 +84,9 @@ test('App renders full portfolio HTML safely without DOM/WebGL/localStorage', ()
   const tailwindTagMatches = campusSlice.match(/<span class="tag">Tailwind CSS<\/span>/g) || [];
   assert.equal(tailwindTagMatches.length, 1);
 
-  // Footer contact links encode email and strip phone whitespace
-  assert.ok(html.includes('to=mail.to.pruthivi%40gmail.com'));
-  assert.ok(html.includes('href="tel:+919337005825"'));
+  // Footer contact uses privacy-safe mailto links without exposing raw phone digits in tel:
+  assert.ok(html.includes('href="mailto:mail.to.pruthivi@gmail.com"'));
+  assert.ok(!html.includes('href="tel:'));
+  assert.ok(html.includes('DIRECT CALL'));
+  assert.ok(html.includes('aria-roledescription="carousel"'));
 });

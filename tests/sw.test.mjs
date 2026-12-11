@@ -103,16 +103,16 @@ test('sw.js install caches shell assets and calls skipWaiting inside waitUntil',
   await waitPromise;
 
   assert.equal(harness.wasSkipWaitingCalled(), true);
-  assert.ok(harness.cacheStore.has('portfolio-v3'));
-  assert.ok(harness.cacheStore.get('portfolio-v3').has('/'));
-  assert.ok(harness.cacheStore.get('portfolio-v3').has('/index.html'));
+  assert.ok(harness.cacheStore.has('portfolio-v4'));
+  assert.ok(harness.cacheStore.get('portfolio-v4').has('/'));
+  assert.ok(harness.cacheStore.get('portfolio-v4').has('/index.html'));
 });
 
 test('sw.js activate removes stale caches and calls clients.claim inside waitUntil', async () => {
   const harness = createSwHarness({
     initialCaches: {
-      'portfolio-v2': { '/': new Response('old') },
-      'portfolio-v3': { '/': new Response('new') },
+      'portfolio-v3': { '/': new Response('old') },
+      'portfolio-v4': { '/': new Response('new') },
     },
   });
 
@@ -125,8 +125,8 @@ test('sw.js activate removes stale caches and calls clients.claim inside waitUnt
   await waitPromise;
 
   assert.equal(harness.wasClientsClaimCalled(), true);
-  assert.equal(harness.cacheStore.has('portfolio-v2'), false);
-  assert.equal(harness.cacheStore.has('portfolio-v3'), true);
+  assert.equal(harness.cacheStore.has('portfolio-v3'), false);
+  assert.equal(harness.cacheStore.has('portfolio-v4'), true);
 });
 
 test('sw.js fetch ignores non-GET, cross-origin, and non-http(s) requests', () => {

@@ -1,11 +1,11 @@
 {
     "name": "Pruthiviraj Sahu Portfolio",
     "short_name": "PJ Portfolio",
-    "description": "Web Developer skilled in JavaScript, React, and Node.js",
+    "description": "Full-Stack Software Engineer at Cognizant building scalable enterprise applications, APIs, and Agentic AI tools.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#ffffff",
-    "theme_color": "#1a1a1a",
+    "theme_color": "#ffffff",
     "orientation": "portrait-primary",
     "icons": [
         {

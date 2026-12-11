@@ -1,5 +1,4 @@
-import { Suspense, lazy } from 'react';
-import AvatarSvg from '../assets/profile/avatar.svg';
+import { Suspense, lazy, useSyncExternalStore } from 'react';
 import Avatar420 from '../assets/profile/avatar-420.webp';
 import Avatar760 from '../assets/profile/avatar-760.webp';
 import heroData from '../data/hero.json';
@@ -11,7 +10,18 @@ const profileImages = import.meta.glob('../assets/profile/*.{svg,png,jpg,jpeg,we
 });
 const AnimatedBackground = lazy(() => import('./AnimatedBackground'));
 
+function splitDelimitedTokens(value) {
+  if (!value || typeof value !== 'string') return [];
+  return value
+    .split(/\s*[•|]\s*/g)
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+const emptySubscribe = () => () => {};
+
 const Hero = () => {
+  const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const buttons = Array.isArray(heroData?.buttons) ? heroData.buttons : [];
   const activeResumeHref = resolveResumeHref(heroData);
   const avatarRef = resolveManagedImageRef(heroData?.avatarImage, { allowDefaultSvg: true });
@@ -23,29 +33,47 @@ const Hero = () => {
         ? profileImages[`../assets/profile/${avatarRef.fileName}`]?.default || null
         : null;
 
+  const roleTokens = splitDelimitedTokens(heroData?.subtitle);
+  const stackTokens = splitDelimitedTokens(heroData?.stack);
+
   return (
     <section id="home" className="hero">
-      <Suspense fallback={null}>
-        <AnimatedBackground />
-      </Suspense>
+      {isHydrated && (
+        <Suspense fallback={null}>
+          <AnimatedBackground />
+        </Suspense>
+      )}
       <div className="hero__container">
         <div className="hero__content">
           <div className="hero__text">
             <h1 className="hero__title">
-              {heroData.title}<br />
+              {heroData.title}
+              <br />
               I’m <span className="hero__name">{heroData.name}.</span>
             </h1>
-            <p className="hero__subtitle">
-              {heroData.subtitle}
-            </p>
-            {heroData.stack && (
-              <p className="hero__stack">
-                {heroData.stack}
+
+            {roleTokens.length > 0 && (
+              <p className="hero__subtitle">
+                {roleTokens.map((token, idx) => (
+                  <span key={`${token}-${idx}`} className="hero__meta-token">
+                    {token}
+                  </span>
+                ))}
               </p>
             )}
-            <p className="hero__description">
-              {heroData.description}
-            </p>
+
+            {stackTokens.length > 0 && (
+              <ul className="hero__stack" aria-label="Primary engineering stack">
+                {stackTokens.map((tech, idx) => (
+                  <li key={`${tech}-${idx}`} className="hero__stack-item">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <p className="hero__description">{heroData.description}</p>
+
             <div className="hero__buttons">
               {buttons.map((button, index) => {
                 const isResumeButton =
@@ -71,9 +99,9 @@ const Hero = () => {
                     {button.text}
                     {opensExternally && (
                       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                        <polyline points="15 3 21 3 21 9"/>
-                        <line x1="10" y1="14" x2="21" y2="3"/>
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
                       </svg>
                     )}
                   </a>
@@ -81,6 +109,7 @@ const Hero = () => {
               })}
             </div>
           </div>
+
           <div className="hero__image">
             <div className="hero__image-wrapper">
               <div className="hero__avatar">
@@ -103,7 +132,7 @@ const Hero = () => {
                       sizes="(max-width: 480px) 168px, (max-width: 900px) 200px, 380px"
                     />
                     <img
-                      src={AvatarSvg}
+                      src={Avatar420}
                       alt="Pruthiviraj Sahu profile portrait"
                       width="380"
                       height="380"

@@ -179,7 +179,9 @@ collections:
           - { label: "Copyright Name", name: "copyright", widget: "string" }
           - { label: "Tagline", name: "tagline", widget: "string" }
           - { label: "Email Address", name: "email", widget: "string" }
-          - { label: "Phone Number", name: "phone", widget: "string" }
+          - { label: "Phone Number (Optional — withheld on public site)", name: "phone", widget: "string", required: false }
+          - { label: "Direct Call Policy Note", name: "phonePolicy", widget: "string", required: false }
+          - { label: "Call Request Email Subject", name: "callSubject", widget: "string", required: false }
           - label: "Social Links"
             name: "social"
             widget: "list"

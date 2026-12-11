@@ -1,20 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 import { applyTheme, getInitialTheme, subscribeToThemeChange } from '../utils/theme';
 import './DarkModeToggle.css';
 
-const DarkModeToggle = () => {
-  const [isDark, setIsDark] = useState(() => getInitialTheme() === 'dark');
+const getIsDarkSnapshot = () => getInitialTheme() === 'dark';
+const getServerSnapshot = () => false;
 
-  useEffect(() => {
-    return subscribeToThemeChange((nextTheme) => {
-      setIsDark(nextTheme === 'dark');
-    });
-  }, []);
+const DarkModeToggle = () => {
+  const isDark = useSyncExternalStore(
+    subscribeToThemeChange,
+    getIsDarkSnapshot,
+    getServerSnapshot
+  );
 
   const toggleTheme = () => {
     const nextTheme = isDark ? 'light' : 'dark';
     applyTheme(nextTheme);
-    setIsDark(nextTheme === 'dark');
   };
 
   return (

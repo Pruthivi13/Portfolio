@@ -33,6 +33,7 @@ uniform vec3 uColor3;
 uniform vec2 uMouse;
 uniform float uMouseInfluence;
 uniform bool uEnableMouse;
+uniform float uInvert;
 
 #define HALF_PI 1.5707963
 
@@ -118,8 +119,9 @@ void main() {
 
   vec3 col = (rChannel * uColor1 + gChannel * uColor2 + bChannel * uColor3) * uBrightness;
   float alpha = clamp(length(col), 0.0, 1.0);
+  vec3 outCol = mix(col, max(vec3(0.0), vec3(1.0) - col), uInvert);
 
-  gl_FragColor = vec4(col, alpha);
+  gl_FragColor = vec4(outCol, alpha);
 }
 `;
 
@@ -137,6 +139,7 @@ export default function LineWaves({
   color3 = '#ffffff',
   enableMouseInteraction = true,
   mouseInfluence = 2.0,
+  invert = false,
   isPaused = false
 }) {
   const containerRef = useRef(null);
@@ -159,8 +162,8 @@ export default function LineWaves({
       renderer = new Renderer({
         alpha: true,
         premultipliedAlpha: false,
-        preserveDrawingBuffer: true,
-        dpr: Math.min(window.devicePixelRatio || 1, 1.5)
+        preserveDrawingBuffer: false,
+        dpr: Math.min(window.devicePixelRatio || 1, container.offsetWidth < 768 ? 1.0 : 1.5)
       });
       gl = renderer.gl;
       if (!gl || !gl.canvas) return;
@@ -191,7 +194,8 @@ export default function LineWaves({
         uColor3: { value: [1, 1, 1] },
         uMouse: { value: new Float32Array([0.5, 0.5]) },
         uMouseInfluence: { value: 2.0 },
-        uEnableMouse: { value: true }
+        uEnableMouse: { value: true },
+        uInvert: { value: 0.0 }
       }
     });
 
@@ -205,7 +209,7 @@ export default function LineWaves({
       const width = container.offsetWidth;
       const height = container.offsetHeight;
       if (width <= 0 || height <= 0) return;
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.0 : 1.5);
       renderer.setSize(width, height);
       const canvasWidth = gl.canvas.width || 1;
       const canvasHeight = gl.canvas.height || 1;
@@ -394,6 +398,7 @@ export default function LineWaves({
     uniforms.uColor3.value = hexToVec3(color3);
     uniforms.uMouseInfluence.value = mouseInfluence;
     uniforms.uEnableMouse.value = enableMouseInteraction;
+    uniforms.uInvert.value = invert ? 1.0 : 0.0;
 
     renderOnceRef.current?.();
   }, [
@@ -409,7 +414,8 @@ export default function LineWaves({
     color2,
     color3,
     enableMouseInteraction,
-    mouseInfluence
+    mouseInfluence,
+    invert
   ]);
 
   useEffect(() => {
