@@ -147,6 +147,8 @@
 
 .projects__slide {
   flex: 0 0 calc((100% - 32px) / 2.15);
+  width: calc((100% - 32px) / 2.15);
+  min-width: 0;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
@@ -528,6 +530,8 @@
 @media (max-width: 1023px) {
   .projects__slide {
     flex: 0 0 calc((100% - 20px) / 1.45);
+    width: calc((100% - 20px) / 1.45);
+    min-width: 0;
   }
 }
 
@@ -539,13 +543,15 @@
   }
 
   .projects__track {
-    gap: 16px;
+    gap: 14px;
     padding: 4px 16px 14px 0;
   }
 
   .projects__slide {
-    flex: 0 0 84%;
-    max-width: 356px;
+    flex: 0 0 82%;
+    width: 82%;
+    max-width: 82%;
+    min-width: 0;
   }
 
   .projects__filters {
