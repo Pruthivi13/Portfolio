@@ -13,9 +13,8 @@ function getInitialReducedMotion() {
   }
 }
 
-export default function AnimatedBackground() {
+export default function AnimatedBackground({ isPaused = false }) {
   const [theme, setTheme] = useState(() => getInitialTheme());
-  const [isPaused, setIsPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
     getInitialReducedMotion()
   );
@@ -59,50 +58,25 @@ export default function AnimatedBackground() {
   const effectivelyPaused = isPaused || prefersReducedMotion;
 
   return (
-    <>
-      <div className="hero__waves-layer" aria-hidden="true">
-        <div className="hero__waves-canvas">
-          <LineWaves
-            color1={config.color1}
-            color2={config.color2}
-            color3={config.color3}
-            brightness={config.brightness}
-            warpIntensity={config.warpIntensity}
-            speed={0.3}
-            innerLineCount={20}
-            outerLineCount={24}
-            rotation={-45}
-            edgeFadeWidth={0.2}
-            colorCycleSpeed={1.0}
-            enableMouseInteraction={!effectivelyPaused}
-            mouseInfluence={2.0}
-            invert={!isDark}
-            isPaused={effectivelyPaused}
-          />
-        </div>
-        <div className="hero__waves-scrim" />
+    <div className="global-waves-layer" aria-hidden="true">
+      <div className="global-waves-canvas">
+        <LineWaves
+          color1={config.color1}
+          color2={config.color2}
+          color3={config.color3}
+          brightness={config.brightness}
+          warpIntensity={config.warpIntensity}
+          speed={0.3}
+          innerLineCount={20}
+          outerLineCount={24}
+          rotation={-45}
+          edgeFadeWidth={0.2}
+          colorCycleSpeed={1.0}
+          enableMouseInteraction={!effectivelyPaused}
+          invert={!isDark}
+          isPaused={effectivelyPaused}
+        />
       </div>
-      {!prefersReducedMotion && (
-        <button
-          type="button"
-          className="hero__motion-toggle"
-          onClick={() => setIsPaused((prev) => !prev)}
-          aria-pressed={isPaused}
-          aria-label={isPaused ? 'Resume background wave animation' : 'Pause background wave animation'}
-        >
-          {isPaused ? (
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <polygon points="7 5 19 12 7 19 7 5" />
-            </svg>
-          ) : (
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <rect x="6" y="5" width="4" height="14" />
-              <rect x="14" y="5" width="4" height="14" />
-            </svg>
-          )}
-          <span>{isPaused ? 'Play BG' : 'Pause BG'}</span>
-        </button>
-      )}
-    </>
+    </div>
   );
 }

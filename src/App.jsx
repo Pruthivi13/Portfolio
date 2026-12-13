@@ -1,3 +1,4 @@
+import { Suspense, lazy, useState, useSyncExternalStore } from 'react';
 import './styles/globals.css';
 import LoadingScreen from './components/LoadingScreen';
 import Navbar from './components/Navbar';
@@ -7,13 +8,26 @@ import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Footer from './components/Footer';
 
+const AnimatedBackground = lazy(() => import('./components/AnimatedBackground'));
+const emptySubscribe = () => () => {};
+
 function App() {
+  const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const [isBgPaused, setIsBgPaused] = useState(false);
+
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
   const isKnownHome = pathname === '/' || pathname === '/index.html';
+
+  const globalBackground = isHydrated ? (
+    <Suspense fallback={null}>
+      <AnimatedBackground isPaused={isBgPaused} />
+    </Suspense>
+  ) : null;
 
   if (!isKnownHome) {
     return (
       <div className="app">
+        {globalBackground}
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
@@ -38,13 +52,17 @@ function App() {
 
   return (
     <div className="app">
+      {globalBackground}
       <LoadingScreen />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
       <Navbar />
       <main id="main-content">
-        <Hero />
+        <Hero
+          isBgPaused={isBgPaused}
+          onToggleBgMotion={() => setIsBgPaused((prev) => !prev)}
+        />
         <Projects />
         <Skills />
         <Experience />

@@ -4,27 +4,17 @@
   display: flex;
   align-items: center;
   padding-top: 70px;
-  background-color: var(--bg-secondary);
+  background-color: transparent;
   position: relative;
+  z-index: 2;
   overflow: hidden;
-}
-
-.hero__waves-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.hero__waves-canvas {
-  position: absolute;
-  inset: 0;
 }
 
 .hero__waves-scrim {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 0;
+  pointer-events: none;
   background: linear-gradient(
     95deg,
     rgba(255, 255, 255, 0.92) 0%,
@@ -162,6 +152,7 @@
   aspect-ratio: 1;
   background-color: var(--bg-primary);
   border: var(--border-width) solid var(--border-color);
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
 }
 
 .hero__avatar::before {
@@ -180,6 +171,11 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: filter var(--transition-normal);
+}
+
+[data-theme="dark"] .hero__avatar-img:not([data-custom-avatar="true"]) {
+  filter: invert(1);
 }
 
 .hero__motion-toggle {

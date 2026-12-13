@@ -1,5 +1,5 @@
 .experience {
-  background-color: var(--bg-secondary);
+  background-color: var(--surface-secondary);
   content-visibility: auto;
   contain-intrinsic-size: auto 850px;
 }

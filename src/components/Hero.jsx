@@ -1,4 +1,4 @@
-import { Suspense, lazy, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import Avatar420 from '../assets/profile/avatar-420.webp';
 import Avatar760 from '../assets/profile/avatar-760.webp';
 import heroData from '../data/hero.json';
@@ -8,7 +8,27 @@ import './Hero.css';
 const profileImages = import.meta.glob('../assets/profile/*.{svg,png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', {
   eager: true,
 });
-const AnimatedBackground = lazy(() => import('./AnimatedBackground'));
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeReducedMotion(callback) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => {};
+  const mql = window.matchMedia(REDUCED_MOTION_QUERY);
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', callback);
+    return () => mql.removeEventListener('change', callback);
+  }
+  return () => {};
+}
+
+function getReducedMotionSnapshot() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  try {
+    return Boolean(window.matchMedia(REDUCED_MOTION_QUERY)?.matches);
+  } catch {
+    return false;
+  }
+}
 
 function splitDelimitedTokens(value) {
   if (!value || typeof value !== 'string') return [];
@@ -20,8 +40,13 @@ function splitDelimitedTokens(value) {
 
 const emptySubscribe = () => () => {};
 
-const Hero = () => {
+const Hero = ({ isBgPaused = false, onToggleBgMotion }) => {
   const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeReducedMotion,
+    getReducedMotionSnapshot,
+    () => false
+  );
   const buttons = Array.isArray(heroData?.buttons) ? heroData.buttons : [];
   const activeResumeHref = resolveResumeHref(heroData);
   const avatarRef = resolveManagedImageRef(heroData?.avatarImage, { allowDefaultSvg: true });
@@ -38,10 +63,27 @@ const Hero = () => {
 
   return (
     <section id="home" className="hero">
-      {isHydrated && (
-        <Suspense fallback={null}>
-          <AnimatedBackground />
-        </Suspense>
+      <div className="hero__waves-scrim" aria-hidden="true" />
+      {isHydrated && !prefersReducedMotion && typeof onToggleBgMotion === 'function' && (
+        <button
+          type="button"
+          className="hero__motion-toggle"
+          onClick={onToggleBgMotion}
+          aria-pressed={isBgPaused}
+          aria-label={isBgPaused ? 'Resume background wave animation' : 'Pause background wave animation'}
+        >
+          {isBgPaused ? (
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 5 19 12 7 19 7 5" />
+            </svg>
+          ) : (
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" />
+              <rect x="14" y="5" width="4" height="14" />
+            </svg>
+          )}
+          <span>{isBgPaused ? 'Play BG' : 'Pause BG'}</span>
+        </button>
       )}
       <div className="hero__container">
         <div className="hero__content">

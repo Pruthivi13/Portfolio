@@ -56,9 +56,10 @@
   position: relative;
   width: 168px;
   height: 168px;
-  background-color: #f5f5f5;
+  background-color: var(--bg-secondary);
   border: var(--border-width) solid var(--border-color);
   overflow: hidden;
+  transition: background-color var(--transition-normal);
 }
 
 .page-loader__avatar-base,
@@ -75,6 +76,14 @@
 .page-loader__avatar-base {
   opacity: 0.16;
   filter: contrast(0.75);
+}
+
+[data-theme="dark"] .page-loader__avatar-base {
+  filter: invert(1) contrast(0.85);
+}
+
+[data-theme="dark"] .page-loader__avatar-img {
+  filter: invert(1);
 }
 
 .page-loader__avatar-fill {

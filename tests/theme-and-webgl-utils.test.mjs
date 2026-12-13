@@ -9,6 +9,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 let viteServer;
 let themeUtils;
 let lineWavesModule;
+let motionConfigModule;
 
 before(async () => {
   viteServer = await createServer({
@@ -19,6 +20,7 @@ before(async () => {
   });
   themeUtils = await viteServer.ssrLoadModule('/src/utils/theme.js');
   lineWavesModule = await viteServer.ssrLoadModule('/src/utils/lineWavesMath.js');
+  motionConfigModule = await viteServer.ssrLoadModule('/src/utils/interactiveMotionConfig.js');
 });
 
 after(async () => {
@@ -108,4 +110,83 @@ test('theme utilities handle restricted localStorage without throwing', () => {
       configurable: true,
     });
   }
+});
+
+test('normalizePointerCssPosition, computeSmoothDampingFactor, and getInteractionProfile compute device-aware parameters', () => {
+  const { normalizePointerCssPosition, computeSmoothDampingFactor } = lineWavesModule;
+  const { getInteractionProfile, INTERACTIVE_MOTION_CONFIG } = motionConfigModule;
+
+  assert.deepEqual(
+    normalizePointerCssPosition(250, 120, { left: 50, top: 20, width: 1000, height: 800 }),
+    [200, 100]
+  );
+  assert.equal(normalizePointerCssPosition(10, 10, { left: 0, top: 0, width: 0, height: 100 }), null);
+  assert.equal(normalizePointerCssPosition(Number.NaN, 10, { left: 0, top: 0, width: 100, height: 100 }), null);
+
+  assert.equal(computeSmoothDampingFactor(10, 0), 0);
+  const f1 = computeSmoothDampingFactor(12, 1 / 60);
+  const f2 = computeSmoothDampingFactor(12, 1 / 120);
+  assert.ok(f1 > 0 && f1 < 1);
+  assert.ok(f2 > 0 && f2 < f1);
+
+  const desktopProfile = getInteractionProfile('mouse', 1440);
+  assert.equal(desktopProfile.isTouchInput, false);
+  assert.equal(desktopProfile.radiusPx, INTERACTIVE_MOTION_CONFIG.desktopRadiusPx);
+
+  const touchProfile = getInteractionProfile('touch', 1440);
+  assert.equal(touchProfile.isTouchInput, true);
+  assert.equal(touchProfile.radiusPx, INTERACTIVE_MOTION_CONFIG.touchRadiusPx);
+
+  const compactMouseProfile = getInteractionProfile('mouse', 390);
+  assert.equal(compactMouseProfile.isTouchInput, true);
+});
+
+test('isTapInteraction distinguishes deliberate taps/clicks from scrolls, drags, and multi-touch gestures', () => {
+  const { isTapInteraction } = lineWavesModule;
+
+  assert.equal(
+    isTapInteraction({ startX: 100, startY: 200, endX: 104, endY: 203, durationMs: 120, pointerType: 'mouse' }),
+    true
+  );
+  assert.equal(
+    isTapInteraction({ startX: 100, startY: 200, endX: 140, endY: 200, durationMs: 120, pointerType: 'mouse' }),
+    false
+  );
+  assert.equal(
+    isTapInteraction({ startX: 100, startY: 200, endX: 102, endY: 245, durationMs: 180, pointerType: 'touch' }),
+    false
+  );
+  assert.equal(
+    isTapInteraction({ startX: 100, startY: 200, endX: 102, endY: 204, durationMs: 120, pointerType: 'touch', wasMultiTouch: true }),
+    false
+  );
+  assert.equal(
+    isTapInteraction({ startX: 100, startY: 200, endX: 101, endY: 201, durationMs: 800, pointerType: 'touch' }),
+    false
+  );
+});
+
+test('ripple pool enforces max concurrent ripples and deactivates expired ripples cleanly', () => {
+  const { createRipplePool, spawnRipple, stepRipples } = lineWavesModule;
+  const pool = createRipplePool(3);
+
+  assert.equal(stepRipples(pool, 1000), false);
+
+  spawnRipple(pool, { x: 10, y: 20, nowMs: 1000, durationMs: 600, intensity: 0.9 });
+  spawnRipple(pool, { x: 30, y: 40, nowMs: 1100, durationMs: 600, intensity: 0.8 });
+  spawnRipple(pool, { x: 50, y: 60, nowMs: 1200, durationMs: 600, intensity: 0.7 });
+  // 4th concurrent ripple overwrites oldest slot cleanly without expanding array
+  spawnRipple(pool, { x: 70, y: 80, nowMs: 1300, durationMs: 600, intensity: 0.95 });
+
+  assert.equal(pool.slots.length, 3);
+  assert.equal(pool.uniformData.length, 12);
+  assert.equal(stepRipples(pool, 1400), true);
+  assert.equal(pool.uniformData[0], 70);
+  assert.equal(pool.uniformData[1], 80);
+
+  // After all durations expire, all slots return to inactive (-1)
+  assert.equal(stepRipples(pool, 2500), false);
+  assert.equal(pool.uniformData[2], -1);
+  assert.equal(pool.uniformData[6], -1);
+  assert.equal(pool.uniformData[10], -1);
 });
