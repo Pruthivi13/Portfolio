@@ -1,6 +1,5 @@
 .experience {
   background-color: var(--bg-secondary);
-  border-top: var(--border-width) solid var(--border-color);
   content-visibility: auto;
   contain-intrinsic-size: auto 850px;
 }

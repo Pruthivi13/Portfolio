@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import DarkModeToggle from './DarkModeToggle';
-import LogoSvg from '../assets/profile/logo.svg';
+import BrandAvatar from '../assets/profile/brand-avatar.png';
 import navLinks from '../data/navigation.json';
 import './Navbar.css';
 
@@ -144,7 +144,7 @@ const Navbar = () => {
           aria-label="Pruthiviraj Sahu — Back to top"
           onClick={(e) => scrollToSection(e, '#home')}
         >
-          <img src={LogoSvg} alt="PS Logo" width="32" height="32" className="navbar__logo-img" />
+          <img src={BrandAvatar} alt="Pruthiviraj avatar logo" width="36" height="36" className="navbar__logo-img" />
         </a>
 
         <div

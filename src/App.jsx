@@ -1,4 +1,5 @@
 import './styles/globals.css';
+import LoadingScreen from './components/LoadingScreen';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
@@ -37,6 +38,7 @@ function App() {
 
   return (
     <div className="app">
+      <LoadingScreen />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

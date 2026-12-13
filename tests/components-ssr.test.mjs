@@ -37,6 +37,10 @@ test('App renders full portfolio HTML safely without DOM/WebGL/localStorage', ()
   assert.ok(html.includes('CERTIFICATIONS &amp; WORKSHOPS'));
   assert.ok(html.includes('GET IN TOUCH'));
 
+  // Loading screen renders cleanly in SSR with progressbar semantics
+  assert.ok(html.includes('class="page-loader '));
+  assert.ok(html.includes('role="progressbar"'));
+
   // Skip link & main landmark
   assert.ok(html.includes('href="#main-content"'));
   assert.ok(html.includes('<main id="main-content">'));

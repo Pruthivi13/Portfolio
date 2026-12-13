@@ -170,6 +170,33 @@ a {
   z-index: 2;
 }
 
+/* Container-aligned section breaker matching the footer divider */
+.projects::before,
+.skills::before,
+.experience::before,
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  max-width: calc(var(--container-max) - 48px);
+  width: calc(100% - 48px);
+  height: var(--border-width);
+  background-color: var(--border-color);
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .projects::before,
+  .skills::before,
+  .experience::before,
+  .footer::before {
+    width: calc(100% - 32px);
+  }
+}
+
 .section-header {
   border-left: 4px solid var(--text-primary);
   padding-left: 24px;

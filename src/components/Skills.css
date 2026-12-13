@@ -1,6 +1,5 @@
 .skills {
   background-color: var(--bg-primary);
-  border-top: var(--border-width) solid var(--border-color);
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
 }
