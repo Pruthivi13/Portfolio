@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import projectsData from '../data/projects.json';
 import {
   normalizeCollectionItems,
@@ -37,7 +38,7 @@ const getWebpSources = (imageValue) => {
 
 const formatIndex = (num) => String(num).padStart(2, '0');
 
-const Projects = () => {
+const Projects = ({ onModalOpenChange }) => {
   const projects = normalizeCollectionItems(projectsData);
   const categories = getProjectCategories(projects);
   const [activeCategory, setActiveCategory] = useState(DEFAULT_PROJECT_CATEGORY);
@@ -174,6 +175,10 @@ const Projects = () => {
 
   // System Case-Study Modal Focus Management & Esc Close
   useEffect(() => {
+    onModalOpenChange?.(Boolean(selectedProject));
+  }, [selectedProject, onModalOpenChange]);
+
+  useEffect(() => {
     if (!selectedProject) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -224,6 +229,121 @@ const Projects = () => {
   const modalProjectHref = selectedProject ? sanitizeSafeHref(selectedProject.link) || '#projects' : '#';
   const modalGithubHref = selectedProject ? sanitizeSafeHref(selectedProject.github) : null;
   const modalIsExternal = /^https?:\/\//i.test(modalProjectHref);
+
+  const modalOverlay = selectedProject ? (
+    <div
+      className="project-modal__backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeCaseStudy();
+      }}
+    >
+      <div
+        ref={modalRef}
+        className="project-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+      >
+        <div className="project-modal__header">
+          <div>
+            <p className="project-modal__eyebrow">
+              {selectedProject.category} · {selectedProject.subtitle}
+            </p>
+            <h3 id="project-modal-title" className="project-modal__title">
+              {selectedProject.title}
+            </h3>
+          </div>
+          <button
+            ref={modalCloseRef}
+            type="button"
+            className="project-modal__close"
+            aria-label="Close case study"
+            onClick={closeCaseStudy}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        {modalImageUrl && (
+          <div className="project-modal__media">
+            <picture>
+              {modalWebpSrcSet && (
+                <source type="image/webp" srcSet={modalWebpSrcSet} sizes="(max-width: 768px) 92vw, 720px" />
+              )}
+              <img
+                src={modalImageUrl}
+                alt={`${selectedProject.title} system capture`}
+                width="960"
+                height="480"
+                className={`project-modal__img ${/civicdesk/i.test(selectedProject.title) ? 'project-modal__img--contain' : ''}`}
+              />
+            </picture>
+          </div>
+        )}
+
+        <div className="project-modal__body">
+          <h4 className="project-modal__section-label">System Overview</h4>
+          <p className="project-modal__desc">{selectedProject.description}</p>
+
+          {Array.isArray(selectedProject.features) && selectedProject.features.length > 0 && (
+            <>
+              <h4 className="project-modal__section-label">Key Capabilities &amp; Architecture</h4>
+              <ul className="project-modal__list">
+                {selectedProject.features.map((item) => (
+                  <li key={item}>
+                    <span aria-hidden="true">→</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {Array.isArray(selectedProject.tech) && selectedProject.tech.length > 0 && (
+            <>
+              <h4 className="project-modal__section-label">Technology Stack</h4>
+              <div className="project-modal__tags">
+                {[...new Set(selectedProject.tech)].map((tech) => (
+                  <span key={tech} className="tag">{tech}</span>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="project-modal__footer">
+          <a
+            href={modalProjectHref}
+            target={modalIsExternal ? '_blank' : undefined}
+            rel={modalIsExternal ? 'noopener noreferrer' : undefined}
+            className="btn btn-filled"
+          >
+            {selectedProject.linkLabel || 'View Project'}
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="7,7 17,7 17,17" />
+            </svg>
+          </a>
+          {modalGithubHref && modalGithubHref !== modalProjectHref && (
+            <a
+              href={modalGithubHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn"
+            >
+              GitHub Repository
+            </a>
+          )}
+          <button type="button" className="btn" onClick={closeCaseStudy}>
+            Close Brief
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <section id="projects" className="projects section">
@@ -459,121 +579,9 @@ const Projects = () => {
         </div>
       </div>
 
-      {/* System Brief / Case-Study Modal Drawer */}
-      {selectedProject && (
-        <div
-          className="project-modal__backdrop"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeCaseStudy();
-          }}
-        >
-          <div
-            ref={modalRef}
-            className="project-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="project-modal-title"
-          >
-            <div className="project-modal__header">
-              <div>
-                <p className="project-modal__eyebrow">
-                  {selectedProject.category} · {selectedProject.subtitle}
-                </p>
-                <h3 id="project-modal-title" className="project-modal__title">
-                  {selectedProject.title}
-                </h3>
-              </div>
-              <button
-                ref={modalCloseRef}
-                type="button"
-                className="project-modal__close"
-                aria-label="Close case study"
-                onClick={closeCaseStudy}
-              >
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-
-            {modalImageUrl && (
-              <div className="project-modal__media">
-                <picture>
-                  {modalWebpSrcSet && (
-                    <source type="image/webp" srcSet={modalWebpSrcSet} sizes="(max-width: 768px) 92vw, 720px" />
-                  )}
-                  <img
-                    src={modalImageUrl}
-                    alt={`${selectedProject.title} system capture`}
-                    width="960"
-                    height="480"
-                    className={`project-modal__img ${/civicdesk/i.test(selectedProject.title) ? 'project-modal__img--contain' : ''}`}
-                  />
-                </picture>
-              </div>
-            )}
-
-            <div className="project-modal__body">
-              <h4 className="project-modal__section-label">System Overview</h4>
-              <p className="project-modal__desc">{selectedProject.description}</p>
-
-              {Array.isArray(selectedProject.features) && selectedProject.features.length > 0 && (
-                <>
-                  <h4 className="project-modal__section-label">Key Capabilities &amp; Architecture</h4>
-                  <ul className="project-modal__list">
-                    {selectedProject.features.map((item) => (
-                      <li key={item}>
-                        <span aria-hidden="true">→</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {Array.isArray(selectedProject.tech) && selectedProject.tech.length > 0 && (
-                <>
-                  <h4 className="project-modal__section-label">Technology Stack</h4>
-                  <div className="project-modal__tags">
-                    {[...new Set(selectedProject.tech)].map((tech) => (
-                      <span key={tech} className="tag">{tech}</span>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <div className="project-modal__footer">
-              <a
-                href={modalProjectHref}
-                target={modalIsExternal ? '_blank' : undefined}
-                rel={modalIsExternal ? 'noopener noreferrer' : undefined}
-                className="btn btn-filled"
-              >
-                {selectedProject.linkLabel || 'View Project'}
-                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="7" y1="17" x2="17" y2="7" />
-                  <polyline points="7,7 17,7 17,17" />
-                </svg>
-              </a>
-              {modalGithubHref && modalGithubHref !== modalProjectHref && (
-                <a
-                  href={modalGithubHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn"
-                >
-                  GitHub Repository
-                </a>
-              )}
-              <button type="button" className="btn" onClick={closeCaseStudy}>
-                Close Brief
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* System Brief / Case-Study Modal Drawer (portaled to body so navbar/dock stay underneath) */}
+      {modalOverlay &&
+        (typeof document !== 'undefined' ? createPortal(modalOverlay, document.body) : modalOverlay)}
     </section>
   );
 };

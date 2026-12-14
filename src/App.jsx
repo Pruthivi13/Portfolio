@@ -7,6 +7,7 @@ import Projects from './components/Projects';
 import Skills from './components/Skills';
 import Experience from './components/Experience';
 import Footer from './components/Footer';
+import { useSectionReveals } from './utils/sectionNavigation';
 
 const AnimatedBackground = lazy(() => import('./components/AnimatedBackground'));
 const emptySubscribe = () => () => {};
@@ -14,9 +15,12 @@ const emptySubscribe = () => () => {};
 function App() {
   const isHydrated = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isBgPaused, setIsBgPaused] = useState(false);
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
 
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
   const isKnownHome = pathname === '/' || pathname === '/index.html';
+
+  useSectionReveals(isKnownHome && isHydrated);
 
   const globalBackground = isHydrated ? (
     <Suspense fallback={null}>
@@ -31,7 +35,7 @@ function App() {
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
-        <Navbar />
+        <Navbar showMobileDock={false} />
         <main id="main-content" className="section">
           <div className="container">
             <div className="section-header">
@@ -57,13 +61,13 @@ function App() {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <Navbar />
+      <Navbar showMobileDock={true} isOverlayOpen={isProjectModalOpen} />
       <main id="main-content">
         <Hero
           isBgPaused={isBgPaused}
           onToggleBgMotion={() => setIsBgPaused((prev) => !prev)}
         />
-        <Projects />
+        <Projects onModalOpenChange={setIsProjectModalOpen} />
         <Skills />
         <Experience />
       </main>

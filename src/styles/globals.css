@@ -345,10 +345,35 @@ a {
   }
 }
 
+/* Subtle one-shot section reveal states (never hides SSR/no-JS/reduced-motion content) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  .reveal-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition: opacity 0.42s var(--ease-smooth), transform 0.42s var(--ease-smooth);
+  }
+
+  .reveal-visible[data-reveal-delay="1"] {
+    transition-delay: 60ms;
+  }
+}
+
 /* Calm reduced motion: suppress spatial transforms & wave loops while keeping visible state feedback */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .reveal-pending,
+  .reveal-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   .card,

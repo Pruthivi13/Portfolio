@@ -606,7 +606,7 @@ export default function LineWaves({
 
       if (event.isPrimary === false) return;
       if (pointerType === 'mouse' && event.button !== 0) return;
-      if (event.target?.closest?.('.hero__motion-toggle')) return;
+      if (event.target?.closest?.('.hero__motion-toggle, .mobile-dock')) return;
 
       sawMultiTouch = false;
       const result = updateProfileAndTarget(event.clientX, event.clientY, pointerType);

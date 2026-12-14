@@ -149,7 +149,7 @@
 
 @media (max-width: 768px) {
   .footer {
-    padding: 56px 0 28px 0;
+    padding: 56px 0 calc(100px + env(safe-area-inset-bottom, 0px)) 0;
   }
 
   .footer__cards-grid {
