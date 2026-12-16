@@ -11,6 +11,32 @@ export function getSectionIdsFromNav(navItems) {
 }
 
 /**
+ * Compute exact scroll Y so a section's header (or section start) lands cleanly below the fixed navbar.
+ */
+export function computeSectionScrollTop({ elementTop = 0, scrollY = 0, navHeight = 72, topGap = 24 }) {
+  const safeNav = Number.isFinite(navHeight) && navHeight > 0 ? navHeight : 72;
+  const safeGap = Number.isFinite(topGap) && topGap >= 0 ? topGap : 24;
+  return Math.max(0, Math.round(scrollY + elementTop - safeNav - safeGap));
+}
+
+function getNavbarOffset() {
+  if (typeof document === 'undefined') return 72;
+  const nav = document.querySelector('.navbar');
+  const measured = nav ? Math.round(nav.getBoundingClientRect().height) : 72;
+  return measured > 0 ? measured : 72;
+}
+
+function getScrollAnchorElement(sectionElement) {
+  if (!sectionElement) return null;
+  return sectionElement.querySelector('.section-header') || sectionElement;
+}
+
+function getHeaderTopGap() {
+  if (typeof window === 'undefined') return 24;
+  return window.innerWidth <= 768 ? 18 : 24;
+}
+
+/**
  * Resolve the active section ID from tracked intersection state and scroll boundaries.
  * Pure helper so boundary and overlap behavior can be unit tested deterministically.
  */
@@ -96,6 +122,7 @@ export function useActiveSectionNavigation(navItems) {
   const intersectionsRef = useRef(new Map());
   const scrollLockRef = useRef({ targetHref: null, until: 0 });
   const rafBoundaryRef = useRef(null);
+  const cleanupSettleRef = useRef(null);
 
   useEffect(() => {
     activeHrefRef.current = activeHref;
@@ -160,10 +187,65 @@ export function useActiveSectionNavigation(navItems) {
         }
       }
 
+      if (cleanupSettleRef.current) {
+        cleanupSettleRef.current();
+        cleanupSettleRef.current = null;
+      }
+
       if (targetId === 'home' || !targetId) {
         window.scrollTo({ top: 0, behavior });
       } else if (element) {
-        element.scrollIntoView({ behavior, block: 'start' });
+        const anchorEl = getScrollAnchorElement(element);
+        const navHeight = getNavbarOffset();
+        const topGap = getHeaderTopGap();
+        const targetTop = computeSectionScrollTop({
+          elementTop: anchorEl.getBoundingClientRect().top,
+          scrollY: window.scrollY || window.pageYOffset || 0,
+          navHeight,
+          topGap,
+        });
+        window.scrollTo({ top: targetTop, behavior });
+
+        if (behavior === 'smooth') {
+          let cancelled = false;
+          let timerId = 0;
+          let onReconcile = null;
+          let onUserInput = null;
+          const cleanup = () => {
+            window.clearTimeout(timerId);
+            if (onReconcile) window.removeEventListener('scrollend', onReconcile);
+            if (onUserInput) {
+              window.removeEventListener('wheel', onUserInput);
+              window.removeEventListener('touchstart', onUserInput);
+            }
+            cleanupSettleRef.current = null;
+          };
+          onReconcile = () => {
+            if (cancelled) return;
+            cleanup();
+            const liveNav = getNavbarOffset();
+            const liveGap = getHeaderTopGap();
+            const delta = anchorEl.getBoundingClientRect().top - (liveNav + liveGap);
+            if (Math.abs(delta) > 3) {
+              const correctedY = computeSectionScrollTop({
+                elementTop: anchorEl.getBoundingClientRect().top,
+                scrollY: window.scrollY || window.pageYOffset || 0,
+                navHeight: liveNav,
+                topGap: liveGap,
+              });
+              window.scrollTo({ top: correctedY, behavior: 'auto' });
+            }
+          };
+          onUserInput = () => {
+            cancelled = true;
+            cleanup();
+          };
+          timerId = window.setTimeout(onReconcile, 920);
+          cleanupSettleRef.current = cleanup;
+          window.addEventListener('scrollend', onReconcile, { once: true });
+          window.addEventListener('wheel', onUserInput, { passive: true, once: true });
+          window.addEventListener('touchstart', onUserInput, { passive: true, once: true });
+        }
       }
     },
     []
@@ -241,6 +323,10 @@ export function useActiveSectionNavigation(navItems) {
     return () => {
       observer?.disconnect();
       intersections.clear();
+      if (cleanupSettleRef.current) {
+        cleanupSettleRef.current();
+        cleanupSettleRef.current = null;
+      }
       if (rafBoundaryRef.current !== null) {
         window.cancelAnimationFrame(rafBoundaryRef.current);
         rafBoundaryRef.current = null;

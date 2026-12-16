@@ -5,7 +5,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { getSectionIdsFromNav, pickActiveSectionId } from '../src/utils/sectionNavigation.js';
+import {
+  computeSectionScrollTop,
+  getSectionIdsFromNav,
+  pickActiveSectionId,
+} from '../src/utils/sectionNavigation.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,6 +42,12 @@ test('getSectionIdsFromNav extracts section IDs safely', () => {
     ]),
     ['home', 'projects']
   );
+
+  assert.equal(
+    computeSectionScrollTop({ elementTop: 500, scrollY: 300, navHeight: 72, topGap: 24 }),
+    704
+  );
+  assert.equal(computeSectionScrollTop({ elementTop: 40, scrollY: 0, navHeight: 72, topGap: 24 }), 0);
 });
 
 test('pickActiveSectionId handles scroll boundaries, tall sections, and hysteresis', () => {
